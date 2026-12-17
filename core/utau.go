@@ -16,7 +16,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"golang.org/x/text/encoding/charmap"
 	"golang.org/x/text/encoding/japanese"
+	"golang.org/x/text/encoding/simplifiedchinese"
 )
 
 type otoEntry struct {
@@ -26,7 +28,9 @@ type otoEntry struct {
 
 type UtauBank struct {
 	fsys     fs.FS
-	names    map[string]string // decoded name -> name inside fsys
+	names    map[string]string    // decoded name -> name inside fsys
+	zfiles   map[string]*zip.File // decoded name -> zip entry (zip banks only)
+	lower    map[string]string    // lowercase decoded name -> decoded name
 	aliases  map[string]otoEntry
 	suffixes []string
 	closer   io.Closer
@@ -34,15 +38,43 @@ type UtauBank struct {
 	Color    string // selected voice color, "" = default
 }
 
+// sjis decodes legacy text (oto.ini, character.txt...): UTF-8 as is, then
+// Shift-JIS, then GBK for Chinese banks.
 func sjis(b []byte) string {
 	if utf8.Valid(b) {
 		return strings.TrimPrefix(string(b), "\ufeff")
 	}
+	if out, err := japanese.ShiftJIS.NewDecoder().Bytes(b); err == nil && !strings.ContainsRune(string(out), utf8.RuneError) {
+		return string(out)
+	}
+	if out, err := simplifiedchinese.GBK.NewDecoder().Bytes(b); err == nil && !strings.ContainsRune(string(out), utf8.RuneError) {
+		return string(out)
+	}
 	out, err := japanese.ShiftJIS.NewDecoder().Bytes(b)
 	if err != nil {
-		return string(b)
+		out, _ = charmap.ISO8859_1.NewDecoder().Bytes(b)
 	}
 	return string(out)
+}
+
+// cleanZipPath normalizes an archive member name: Windows backslashes,
+// leading "./" or "/" and doubled slashes.
+func cleanZipPath(n string) string {
+	n = strings.ReplaceAll(n, "\\", "/")
+	for strings.Contains(n, "//") {
+		n = strings.ReplaceAll(n, "//", "/")
+	}
+	for strings.HasPrefix(n, "./") || strings.HasPrefix(n, "/") {
+		n = strings.TrimPrefix(strings.TrimPrefix(n, "./"), "/")
+	}
+	return n
+}
+
+// zipEntryName returns the readable, normalized name of a zip member. Zips
+// made on Japanese Windows store the raw Shift-JIS bytes without the UTF-8
+// flag, so they are not valid UTF-8 and have to be decoded by hand.
+func zipEntryName(f *zip.File) string {
+	return cleanZipPath(sjis([]byte(f.Name)))
 }
 
 // OpenUtauBank opens a voicebank folder or .zip.
@@ -64,19 +96,28 @@ func OpenUtauBank(p string) (*UtauBank, error) {
 		var z *zip.ReadCloser
 		if z, err = zip.OpenReader(p); err == nil {
 			b.fsys, b.closer = z, z
+			b.zfiles = map[string]*zip.File{}
 			for _, f := range z.File {
-				if !f.FileInfo().IsDir() {
-					b.names[sjis([]byte(f.Name))] = f.Name
+				n := zipEntryName(f)
+				if f.FileInfo().IsDir() || n == "" || strings.HasSuffix(n, "/") {
+					continue
 				}
+				if strings.HasPrefix(n, "__MACOSX/") || strings.HasPrefix(path.Base(n), "._") {
+					continue // macOS resource forks, not real files
+				}
+				b.names[n] = f.Name
+				b.zfiles[n] = f
 			}
 		}
 	}
 	if err != nil {
 		return nil, err
 	}
+	b.lower = make(map[string]string, len(b.names))
 	var all []string
 	for n := range b.names {
 		all = append(all, n)
+		b.lower[strings.ToLower(n)] = n
 	}
 	sort.Strings(all)
 	for _, n := range all {
@@ -120,11 +161,48 @@ func (b *UtauBank) Close() error {
 }
 
 func (b *UtauBank) read(n string) ([]byte, error) {
+	n = cleanZipPath(n)
+	if _, ok := b.names[n]; !ok {
+		// oto.ini often disagrees with the real file name on case.
+		if real, ok := b.lower[strings.ToLower(n)]; ok {
+			n = real
+		}
+	}
 	inner, ok := b.names[n]
 	if !ok {
 		return nil, fmt.Errorf("utau: missing file %q", n)
 	}
+	if zf := b.zfiles[n]; zf != nil {
+		rc, err := zf.Open()
+		if err != nil {
+			return nil, err
+		}
+		defer rc.Close()
+		return io.ReadAll(rc)
+	}
 	return fs.ReadFile(b.fsys, inner)
+}
+
+// Name returns the voicebank name declared in character.txt ("" if none).
+func (b *UtauBank) Name() string {
+	raw, err := b.read(b.lower["character.txt"])
+	if err != nil {
+		for n := range b.names {
+			if strings.EqualFold(path.Base(n), "character.txt") {
+				raw, err = b.read(n)
+				break
+			}
+		}
+	}
+	if err != nil {
+		return ""
+	}
+	for _, l := range strings.Split(sjis(raw), "\n") {
+		if k, v, ok := strings.Cut(strings.TrimSpace(l), "="); ok && strings.EqualFold(strings.TrimSpace(k), "name") {
+			return strings.TrimSpace(v)
+		}
+	}
+	return ""
 }
 
 func (b *UtauBank) parseOto(dir, text string) {
@@ -138,6 +216,7 @@ func (b *UtauBank) parseOto(dir, text string) {
 		for i := range v {
 			v[i], _ = strconv.ParseFloat(strings.TrimSpace(f[i+1]), 64)
 		}
+		file = strings.ReplaceAll(strings.TrimSpace(file), "\\", "/")
 		alias := f[0]
 		if alias == "" {
 			alias = strings.TrimSuffix(file, path.Ext(file))

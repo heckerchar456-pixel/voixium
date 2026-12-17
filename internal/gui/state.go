@@ -1023,14 +1023,21 @@ func cleanupPickedPaths(paths []string) {
 func (a *App) installOVPKDialog() {
 	title := a.tr().DlgInstallTitle
 	go func() {
-		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+		opts := mygo.OpenDialogOptions{
 			Parent:   a.win,
 			Title:    title,
 			Multiple: true,
-			Filters: []mygo.FileFilter{
+		}
+		// On Android the extensions become MIME types, and "ovpk" has none:
+		// a ["ovpk","zip"] filter turns into application/zip only and the
+		// picker greys out every .ovpk. So phones get no filter at all and
+		// installBank checks the contents instead.
+		if !isMobileOS() {
+			opts.Filters = []mygo.FileFilter{
 				{Name: "Voicebank (OVPK, UTAU .zip)", Extensions: []string{"ovpk", "zip"}},
-			},
-		})
+			}
+		}
+		paths, err := mygo.Dialog.Open(opts)
 		if err != nil {
 			a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().InstallFailedFmt, err.Error())) })
 			return
@@ -1040,17 +1047,23 @@ func (a *App) installOVPKDialog() {
 		}
 		defer cleanupPickedPaths(paths)
 		var names []string
+		var failed []string
 		for _, p := range paths {
 			nm, ierr := installBank(p, a.cfg.VoicesDir)
 			if ierr != nil {
-				a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().InstallFailedFmt, ierr.Error())) })
-				return
+				failed = append(failed, ierr.Error())
+				continue
 			}
 			names = append(names, nm)
 		}
 		a.runOnUI(func() {
-			a.refreshVoices()
-			a.showToast(fmt.Sprintf(a.tr().InstalledToast, strings.Join(names, ", ")))
+			if len(names) > 0 {
+				a.refreshVoices()
+				a.showToast(fmt.Sprintf(a.tr().InstalledToast, strings.Join(names, ", ")))
+			}
+			if len(failed) > 0 {
+				a.showToast(fmt.Sprintf(a.tr().InstallFailedFmt, strings.Join(failed, "; ")))
+			}
 		})
 	}()
 }

@@ -11,9 +11,14 @@ import (
 
 func utauDir(voicesDir string) string { return filepath.Join(voicesDir, "utau") }
 
-// installBank installs a .zip as UTAU and anything else as OVPK.
+// installBank looks inside the file (not at its extension, which phone file
+// pickers rename or strip) and installs it as OVPK or as an UTAU bank.
 func installBank(src, voicesDir string) (string, error) {
-	if !strings.EqualFold(filepath.Ext(src), ".zip") {
+	kind, err := syllafmt.DetectBankKind(src)
+	if err != nil {
+		return "", err
+	}
+	if kind == "ovpk" {
 		name, _, err := syllafmt.InstallOVPKFile(src, voicesDir)
 		return name, err
 	}
@@ -21,7 +26,19 @@ func installBank(src, voicesDir string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	name := strings.TrimSuffix(filepath.Base(src), filepath.Ext(src))
+	if strings.TrimSpace(name) == "" || strings.EqualFold(name, "file") {
+		if name = b.Name(); name == "" {
+			name = "utau-bank"
+		}
+	}
 	b.Close()
+	name = strings.Map(func(r rune) rune {
+		if strings.ContainsRune(`/\:*?"<>|`, r) {
+			return '_'
+		}
+		return r
+	}, strings.TrimSpace(name))
 	if err := os.MkdirAll(utauDir(voicesDir), 0o755); err != nil {
 		return "", err
 	}
@@ -30,7 +47,7 @@ func installBank(src, voicesDir string) (string, error) {
 		return "", err
 	}
 	defer in.Close()
-	out, err := os.Create(filepath.Join(utauDir(voicesDir), filepath.Base(src)))
+	out, err := os.Create(filepath.Join(utauDir(voicesDir), name+".zip"))
 	if err != nil {
 		return "", err
 	}
@@ -38,7 +55,7 @@ func installBank(src, voicesDir string) (string, error) {
 	if cerr := out.Close(); err == nil {
 		err = cerr
 	}
-	return strings.TrimSuffix(filepath.Base(src), filepath.Ext(src)), err
+	return name, err
 }
 
 func listUtau(voicesDir string) []syllafmt.VoicebankInfo {

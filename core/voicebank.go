@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 )
@@ -54,7 +55,8 @@ func OpenVoicebank(path string) (*Voicebank, error) {
 	var vj VoiceJSON
 	found := false
 	for _, f := range zr.File {
-		if strings.HasPrefix(f.Name, "voices/") && strings.HasSuffix(f.Name, ".json") {
+		fname := cleanZipPath(f.Name)
+		if strings.HasPrefix(fname, "voices/") && strings.HasSuffix(fname, ".json") {
 			rc, err := f.Open()
 			if err != nil {
 				return nil, err
@@ -65,7 +67,7 @@ func OpenVoicebank(path string) (*Voicebank, error) {
 				return nil, err
 			}
 			if err := json.Unmarshal(data, &vj); err != nil {
-				return nil, fmt.Errorf("parse %s: %w", f.Name, err)
+				return nil, fmt.Errorf("parse %s: %w", fname, err)
 			}
 			found = true
 			break
@@ -77,13 +79,45 @@ func OpenVoicebank(path string) (*Voicebank, error) {
 	return &Voicebank{JSON: vj, Path: path, zipr: zr, Camera: Camera{}}, nil
 }
 
+// DetectBankKind looks inside a picked file and says what it is: "ovpk" (has
+// voices/*.json) or "utau" (has an oto.ini). It ignores the file extension,
+// because phone file pickers rename, strip or change extensions.
+func DetectBankKind(p string) (string, error) {
+	st, err := os.Stat(p)
+	if err != nil {
+		return "", err
+	}
+	if st.IsDir() {
+		return "", fmt.Errorf("%s is a folder: pick the .ovpk or the UTAU .zip", filepath.Base(p))
+	}
+	zr, err := zip.OpenReader(p)
+	if err != nil {
+		return "", fmt.Errorf("%s is not a valid .ovpk or .zip (%v)", filepath.Base(p), err)
+	}
+	defer zr.Close()
+	hasOto := false
+	for _, f := range zr.File {
+		n := zipEntryName(f)
+		if strings.HasPrefix(n, "voices/") && strings.HasSuffix(n, ".json") {
+			return "ovpk", nil
+		}
+		if strings.EqualFold(path.Base(n), "oto.ini") {
+			hasOto = true
+		}
+	}
+	if hasOto {
+		return "utau", nil
+	}
+	return "", fmt.Errorf("%s is neither an .ovpk (no voices/*.json) nor an UTAU bank (no oto.ini)", filepath.Base(p))
+}
+
 // Close releases the zip handle.
 func (v *Voicebank) Close() error { return v.zipr.Close() }
 
 // readZip extracts one member.
 func (v *Voicebank) readZip(name string) ([]byte, error) {
 	for _, f := range v.zipr.File {
-		if f.Name == name {
+		if f.Name == name || cleanZipPath(f.Name) == name {
 			rc, err := f.Open()
 			if err != nil {
 				return nil, err
@@ -112,8 +146,8 @@ func (v *Voicebank) has(prefix, rest string) ([]byte, bool) {
 func (v *Voicebank) dirFiles(dir string) []string {
 	var out []string
 	for _, f := range v.zipr.File {
-		if strings.HasPrefix(f.Name, dir+"/") {
-			out = append(out, strings.TrimPrefix(f.Name, dir+"/"))
+		if fname := cleanZipPath(f.Name); strings.HasPrefix(fname, dir+"/") {
+			out = append(out, strings.TrimPrefix(fname, dir+"/"))
 		}
 	}
 	return out
