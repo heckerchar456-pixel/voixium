@@ -31,17 +31,17 @@ type VoiceJSON struct {
 	Network    string            `json:"network"`
 	Components map[string]string `json:"components"`
 	PackNames  struct {
-		Entrance    string `json:"entrance"`
-		Tts         string `json:"tts"`
-		Vo          string `json:"vo"`
-		Lm          string `json:"lm"`
-		Charembeds  string `json:"charembeds"`
+		Entrance   string `json:"entrance"`
+		Tts        string `json:"tts"`
+		Vo         string `json:"vo"`
+		Lm         string `json:"lm"`
+		Charembeds string `json:"charembeds"`
 	} `json:"pack_names"`
 	Languages []string `json:"languages"`
 	Hex       string   `json:"hex"`
 	Entrance  struct {
-		Files  map[string]string          `json:"files"`  // base64
-		Assets map[string]string          `json:"assets"` // virtual path -> assets/<sha>.jpg
+		Files  map[string]string `json:"files"`  // base64
+		Assets map[string]string `json:"assets"` // virtual path -> assets/<sha>.jpg
 	} `json:"entrance"`
 }
 
@@ -275,13 +275,13 @@ func (v *Voicebank) Install(storageDir string) error {
 
 	// ppkg
 	ppkg, _ := json.Marshal(map[string]any{
-		"prod_id":       "voiceweak-" + vj.Name,
-		"prod_name":     "voiceweak " + vj.Name,
-		"vendor_name":   "voiceweak",
+		"prod_id":       "voixium-" + vj.Name,
+		"prod_name":     "voixium " + vj.Name,
+		"vendor_name":   "voixium",
 		"ndc_name":      vj.Name,
 		"narrator_list": []string{vj.Name},
 	})
-	return writeFile(filepath.Join(storageDir, "voiceweak-"+vj.Name+".ppkg"), ppkg)
+	return writeFile(filepath.Join(storageDir, "voixium-"+vj.Name+".ppkg"), ppkg)
 }
 
 func componentDir(key string, vj VoiceJSON) (string, bool) {

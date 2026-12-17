@@ -37,15 +37,15 @@ func TestLocaleDetectionAndEmotions(t *testing.T) {
 		}
 	}
 
-	t.Setenv("VOICEWEAK_LANG", "zh_CN.UTF-8")
+	t.Setenv("VOIXIUM_LANG", "zh_CN.UTF-8")
 	if got := Resolve(Auto); got != ZH {
-		t.Fatalf("expected ZH from VOICEWEAK_LANG, got %q", got)
+		t.Fatalf("expected ZH from VOIXIUM_LANG, got %q", got)
 	}
-	t.Setenv("VOICEWEAK_LANG", "zh_TW.UTF-8")
+	t.Setenv("VOIXIUM_LANG", "zh_TW.UTF-8")
 	if got := Resolve(Auto); got != ZHT {
-		t.Fatalf("expected ZHT from VOICEWEAK_LANG, got %q", got)
+		t.Fatalf("expected ZHT from VOIXIUM_LANG, got %q", got)
 	}
-	t.Setenv("VOICEWEAK_LANG", "")
+	t.Setenv("VOIXIUM_LANG", "")
 	t.Setenv("LC_ALL", "")
 	t.Setenv("LC_MESSAGES", "")
 	t.Setenv("LANG", "")

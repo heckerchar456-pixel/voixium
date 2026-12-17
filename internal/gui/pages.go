@@ -8,9 +8,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	syllafmt "voiceweak/core"
-	"voiceweak/internal/gui/md3"
-	"voiceweak/internal/i18n"
+	syllafmt "voixium/core"
+	"voixium/internal/gui/md3"
+	"voixium/internal/i18n"
 )
 
 func (a *App) view(c *ui.Context) {
@@ -175,7 +175,7 @@ func (a *App) viewNavRail(c *ui.Context, sc md3.Scheme, tr *i18n.Catalog) {
 				if md3.IconButton(c, sc, "rail-toggle", md3.IconMenu, tr.CollapseNav, 38, md3.BtnText, false, false) {
 					a.railExpand = !a.railExpand
 				}
-				ui.Text(c, "voiceweak").FontSize(16).FontWeight(700).TextColor(sc.OnSurface)
+				ui.Text(c, "voixium").FontSize(16).FontWeight(700).TextColor(sc.OnSurface)
 			})
 		} else {
 			ui.Box(c).Padding(2, 0, 12, 0).Center().Children(func() {
@@ -1003,7 +1003,7 @@ func (a *App) viewAPI(c *ui.Context, sc md3.Scheme, tr *i18n.Catalog, compact bo
 		}
 		sampleVoiceJSON := strings.ReplaceAll(fmt.Sprintf("%q", sampleVoice), "'", `'\''`)
 		curlCmd := fmt.Sprintf(
-			`curl -s http://%s/v1/audio/speech -H "Content-Type: application/json" -d '{"model":"tts-1","voice":%s,"input":"こんにちは、voiceweak！","response_format":"%s"}' -o speech.%s`,
+			`curl -s http://%s/v1/audio/speech -H "Content-Type: application/json" -d '{"model":"tts-1","voice":%s,"input":"こんにちは、voixium！","response_format":"%s"}' -o speech.%s`,
 			a.apiAddr, sampleVoiceJSON, a.apiDefFmt, a.apiDefFmt,
 		)
 		ui.Column(c).FillWidth().Padding(pickFloat(compact, 14, 18), pickFloat(compact, 16, 20)).Radius(22).Background(sc.SurfaceContainerLow).Gap(10).Children(func() {
@@ -1263,7 +1263,7 @@ func (a *App) viewSettings(c *ui.Context, sc md3.Scheme, tr *i18n.Catalog, compa
 			a.infoRow(c, sc, tr.Dictionary, pickStr(a.dicOK, a.dicResolved, a.cfg.DicDir+" "+tr.MissingTag), compact)
 			a.infoRow(c, sc, tr.UserDict, a.cfg.UserDic, compact)
 			if isMobileOS() {
-				a.infoRow(c, sc, tr.Export, "Download/voiceweak/", compact)
+				a.infoRow(c, sc, tr.Export, "Download/voixium/", compact)
 			}
 			encInfo := pickStr(a.hasFFmpeg, tr.FFmpegOK, tr.FFmpegMissing)
 			if !a.hasFFmpeg && isMobileOS() {

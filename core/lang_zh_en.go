@@ -336,7 +336,7 @@ func matchInlineRuby(s string, pos int) (Morpheme, int, bool) {
 // --- English -> Katakana G2P (with dictionary + compound splitting + rules) ---
 
 var commonEnKata = map[string]string{
-	"voice": "ボイス", "weak": "ウィーク", "peak": "ピーク", "week": "ウィーク",
+	"voixium": "ボイシウム", "voice": "ボイス", "weak": "ウィーク", "peak": "ピーク", "week": "ウィーク",
 	"hello": "ハロー", "hi": "ハイ", "hey": "ヘイ", "bye": "バイ", "goodbye": "グッバイ",
 	"world": "ワールド", "word": "ワード", "work": "ワーク", "good": "グッド",
 	"morning": "モーニング", "night": "ナイト", "evening": "イブニング", "day": "デイ", "today": "トゥデイ",
@@ -440,7 +440,7 @@ func englishWordToKatakana(word string) string {
 	if k, ok := commonEnKata[low]; ok {
 		return k
 	}
-	// Try CamelCase splitting first (e.g. VoiceWeak -> Voice + Weak).
+	// Try CamelCase splitting first (e.g. Voixium -> Voice + Weak).
 	if parts := splitCamelASCII(w); len(parts) > 1 {
 		var b strings.Builder
 		for _, p := range parts {

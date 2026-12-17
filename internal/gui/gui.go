@@ -1,4 +1,4 @@
-// Package gui implements voiceweak's pure-Go, zero-CGO GPU-rendered native
+// Package gui implements voixium's pure-Go, zero-CGO GPU-rendered native
 // desktop GUI using github.com/egoist/mygo/ui and github.com/egoist/mygo/audio,
 // styled with Material Design 3 Expressive dynamic theming.
 package gui
@@ -10,9 +10,9 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"voiceweak/assets"
-	syllafmt "voiceweak/core"
-	"voiceweak/internal/i18n"
+	"voixium/assets"
+	syllafmt "voixium/core"
+	"voixium/internal/i18n"
 )
 
 var (
@@ -46,7 +46,7 @@ func RunWithConfig(cfg *syllafmt.Config) error {
 			}
 		}
 		opts := mygo.WindowOptions{
-			Title:   "voiceweak",
+			Title:   "voixium",
 			Content: ui.View(app.view),
 		}
 		if runtime.GOOS != "android" && runtime.GOOS != "ios" {

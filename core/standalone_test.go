@@ -17,19 +17,19 @@ import (
 
 func TestConfigLoadSaveAndEnv(t *testing.T) {
 	tmp := t.TempDir()
-	t.Setenv("VOICEWEAK_HOME", tmp)
-	t.Setenv("VOICEWEAK_CONFIG", "")
-	t.Setenv("VOICEWEAK_VOICES", "")
-	t.Setenv("VOICEWEAK_DIC", "")
-	t.Setenv("VOICEWEAK_USER_DIC", "")
-	t.Setenv("VOICEWEAK_STORAGE", "")
+	t.Setenv("VOIXIUM_HOME", tmp)
+	t.Setenv("VOIXIUM_CONFIG", "")
+	t.Setenv("VOIXIUM_VOICES", "")
+	t.Setenv("VOIXIUM_DIC", "")
+	t.Setenv("VOIXIUM_USER_DIC", "")
+	t.Setenv("VOIXIUM_STORAGE", "")
 
 	cfg, err := LoadConfig("")
 	if err != nil {
 		t.Fatalf("LoadConfig default: %v", err)
 	}
 	if !cfg.Portable {
-		t.Fatalf("expected Portable=true when VOICEWEAK_HOME is set")
+		t.Fatalf("expected Portable=true when VOIXIUM_HOME is set")
 	}
 	if cfg.VoicesDir != filepath.Join(tmp, "voices") {
 		t.Fatalf("VoicesDir=%q want %q", cfg.VoicesDir, filepath.Join(tmp, "voices"))
@@ -45,7 +45,7 @@ func TestConfigLoadSaveAndEnv(t *testing.T) {
 	if err := SaveConfig(cfgPath, cfg); err != nil {
 		t.Fatalf("SaveConfig: %v", err)
 	}
-	t.Setenv("VOICEWEAK_VOICES", filepath.Join(tmp, "custom_voices"))
+	t.Setenv("VOIXIUM_VOICES", filepath.Join(tmp, "custom_voices"))
 	cfg2, err := LoadConfig(cfgPath)
 	if err != nil {
 		t.Fatalf("LoadConfig saved: %v", err)
@@ -95,13 +95,13 @@ MyApp,マイアプリ,LHHHH
 	}
 
 	cases := map[string]string{
-		"voiceweak": "ボイスウィーク",
-		"VoiceWeak": "ボイスウィーク",
-		"AI":        "エーアイ",
-		"CLI":       "シーエルアイ",
-		"OK":        "オーケー",
-		"Hello":     "ハロー",
-		"world":     "ワールド",
+		"voixium": "ボイシウム",
+		"Voixium": "ボイシウム",
+		"AI":      "エーアイ",
+		"CLI":     "シーエルアイ",
+		"OK":      "オーケー",
+		"Hello":   "ハロー",
+		"world":   "ワールド",
 	}
 	for in, want := range cases {
 		if got := englishWordToKatakana(in); got != want {
@@ -322,7 +322,7 @@ func TestInstallOVPKAndOpenAIServer(t *testing.T) {
 	resp.Body.Close()
 
 	// Real synthesis via OpenAI voice alias "alloy" + FLAC format + speed 1.1.
-	payload := `{"model":"tts-1","voice":"alloy","input":"voiceweak","response_format":"flac","speed":1.1}`
+	payload := `{"model":"tts-1","voice":"alloy","input":"voixium","response_format":"flac","speed":1.1}`
 	req, _ = http.NewRequest("POST", srv.URL+"/v1/audio/speech", strings.NewReader(payload))
 	req.Header.Set("Authorization", "Bearer test-secret")
 	req.Header.Set("Content-Type", "application/json")
@@ -342,7 +342,7 @@ func TestInstallOVPKAndOpenAIServer(t *testing.T) {
 	if !bytes.HasPrefix(body.Bytes(), []byte("fLaC")) || body.Len() < 4096 {
 		t.Fatalf("unexpected FLAC response body len=%d", body.Len())
 	}
-	t.Logf("OpenAI API /v1/audio/speech flac ok: %d bytes, voice=%s", body.Len(), resp.Header.Get("X-Voiceweak-Voice"))
+	t.Logf("OpenAI API /v1/audio/speech flac ok: %d bytes, voice=%s", body.Len(), resp.Header.Get("X-Voixium-Voice"))
 }
 
 func TestInstallDicZipAndFromFiles(t *testing.T) {
@@ -354,14 +354,14 @@ func TestInstallDicZipAndFromFiles(t *testing.T) {
 	}
 	zw := zip.NewWriter(f)
 	entries := map[string]string{
-		"__MACOSX/._sys.dic":         "junk",
-		"dic/sys.dic":                "SYS",
-		"dic/unk.dic":                "UNK",
-		"dic/char.bin":               "CHAR",
-		"dic/matrix.bin.400.usi":     "USI",
-		"dic/matrix.bin.400.vhti":    "VHTI",
-		"dic/dicrc":                  "DICRC",
-		"dic/ignored_readme.txt":     "ignore",
+		"__MACOSX/._sys.dic":      "junk",
+		"dic/sys.dic":             "SYS",
+		"dic/unk.dic":             "UNK",
+		"dic/char.bin":            "CHAR",
+		"dic/matrix.bin.400.usi":  "USI",
+		"dic/matrix.bin.400.vhti": "VHTI",
+		"dic/dicrc":               "DICRC",
+		"dic/ignored_readme.txt":  "ignore",
 	}
 	for name, content := range entries {
 		w, err := zw.Create(name)

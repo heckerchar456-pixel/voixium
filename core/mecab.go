@@ -2,7 +2,9 @@
 // dictionaries (mecab_minimal format, DIC_VERSION 102).
 //
 // There is NO cipher: the stock MeCab magic is replaced by a size checksum,
-//   magic = filesize ^ 0xef718f77          (verified: sys.dic, unk.dic)
+//
+//	magic = filesize ^ 0xef718f77          (verified: sys.dic, unk.dic)
+//
 // and the rest of the file is standard structure:
 //
 //	header (72 bytes): magic, version=102, type(0 sys/1 usr/2 unk),
@@ -13,9 +15,10 @@
 //	features blob           NUL-separated UTF-8 strings, feature = byte offset
 //
 // Connection costs are SVD-compressed (dicrc: mattype=svds, svdpostfix=400):
-//	  matrix.bin.400.usi  (RIGHT id space,  rsize ids): u16 dim, u16 rank(?),
-//	  then per id: rank×i16 factors + 4-byte tail;  filesize == 4 + dim*804
-//	  matrix.bin.400.vhti (LEFT id space, lsize ids) — same layout.
+//
+//	matrix.bin.400.usi  (RIGHT id space,  rsize ids): u16 dim, u16 rank(?),
+//	then per id: rank×i16 factors + 4-byte tail;  filesize == 4 + dim*804
+//	matrix.bin.400.vhti (LEFT id space, lsize ids) — same layout.
 package syllafmt
 
 import (
@@ -44,7 +47,7 @@ type Dic struct {
 	LSize    uint32 // left-id space (vhti rows)
 	RSize    uint32 // right-id space (usi rows)
 	Charset  string
-	DA       []byte  // raw double-array units, u32 LE each
+	DA       []byte // raw double-array units, u32 LE each
 	Tokens   []DicToken
 	Features []byte // NUL-separated feature strings
 }
@@ -112,8 +115,8 @@ func (d *Dic) Feature(t DicToken) string {
 type SVDMat struct {
 	Dim   int
 	Rank  int
-	Tails []uint32  // per-id 4-byte tail (observed 0 for usi, nonzero vhti)
-	i16   []byte    // dim*rank*2 bytes
+	Tails []uint32 // per-id 4-byte tail (observed 0 for usi, nonzero vhti)
+	i16   []byte   // dim*rank*2 bytes
 }
 
 // OpenSVDMat parses matrix.bin.400.*.

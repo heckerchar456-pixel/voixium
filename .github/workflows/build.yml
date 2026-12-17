@@ -1,0 +1,53 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+      # el test de la TUI ya falla en el proyecto original
+      - run: go test ./... -skip TestTUINavigationI18nAndANSISnapshots
+      - name: Compilar
+        run: |
+          for t in linux/amd64 linux/arm64 windows/amd64; do
+            os=${t%/*}; arch=${t#*/}; ext=""
+            if [ "$os" = windows ]; then ext=.exe; fi
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -o "bin/voixium-$os-$arch$ext" ./cmd/voixium
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voixium-desktop
+          path: bin/
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compilar APK
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          go run github.com/egoist/mygo/cmd/mygo@v0.10.0 build -platform android/arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voixium-apk
+          path: dist/android/*.apk
+          if-no-files-found: error

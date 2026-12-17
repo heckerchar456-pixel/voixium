@@ -24,9 +24,9 @@ import (
 	"github.com/egoist/mygo/audio"
 	"github.com/egoist/mygo/ui"
 
-	syllafmt "voiceweak/core"
-	"voiceweak/internal/gui/md3"
-	"voiceweak/internal/i18n"
+	syllafmt "voixium/core"
+	"voixium/internal/gui/md3"
+	"voixium/internal/i18n"
 )
 
 type pageID int
@@ -124,15 +124,15 @@ type dictRow struct {
 	POS     string
 }
 
-// App holds all state for the pure-Go Material Design 3 voiceweak GUI.
+// App holds all state for the pure-Go Material Design 3 voixium GUI.
 type App struct {
 	win  *mygo.Window
 	cfg  *syllafmt.Config
 	font string
 
-	page        pageID
-	railExpand  bool
-	hasFFmpeg   bool
+	page         pageID
+	railExpand   bool
+	hasFFmpeg    bool
 	dicResolved  string
 	dicOK        bool
 	dicFileCount int
@@ -246,7 +246,7 @@ func newApp(cfg *syllafmt.Config, font string) *App {
 		zoom:            1.0,
 		wavyBar:         true,
 		lastBarDark:     -1,
-		script:          "こんにちは、voiceweakです！",
+		script:          "こんにちは、voixiumです！",
 		speed:           spd,
 		pitch:           float64(cfg.DefaultPitch),
 		emotionVals:     map[string]float64{},
@@ -310,7 +310,7 @@ func (a *App) initAndroidAudioEncoders() {
 		var res struct {
 			Formats []string `json:"formats"`
 		}
-		if err := mygo.Native("voiceweak_downloads").Call(context.Background(), "supportedEncoders", nil, &res); err != nil {
+		if err := mygo.Native("voixium_downloads").Call(context.Background(), "supportedEncoders", nil, &res); err != nil {
 			log.Printf("android encoders: %v", err)
 			return
 		}
@@ -323,7 +323,7 @@ func (a *App) initAndroidAudioEncoders() {
 }
 
 func encodeViaAndroidMediaCodec(pcmS16LE []byte, sampleRate int, format string) ([]byte, error) {
-	tmpDir, err := os.MkdirTemp("", "voiceweak-enc-*")
+	tmpDir, err := os.MkdirTemp("", "voixium-enc-*")
 	if err != nil {
 		return nil, err
 	}
@@ -333,7 +333,7 @@ func encodeViaAndroidMediaCodec(pcmS16LE []byte, sampleRate int, format string) 
 	if err := os.WriteFile(srcPath, pcmS16LE, 0o600); err != nil {
 		return nil, err
 	}
-	if err := mygo.Native("voiceweak_downloads").Call(
+	if err := mygo.Native("voixium_downloads").Call(
 		context.Background(),
 		"encodeAudio",
 		map[string]any{
@@ -432,6 +432,7 @@ func (a *App) refreshVoices() {
 	}
 	a.dicFileCount, a.dicFileBytes = syllafmt.DicDirStats(a.cfg.DicDir)
 	infos := syllafmt.ListVoicebanksWithDic(a.cfg.VoicesDir, a.cfg.StorageDir, a.dicResolved)
+	infos = append(infos, listUtau(a.cfg.VoicesDir)...)
 
 	items := make([]voiceItem, 0, len(infos))
 	for _, info := range infos {
@@ -552,7 +553,7 @@ func (a *App) synthesizeAsync(autoPlay bool) {
 		a.statusIsError = true
 		return
 	}
-	if !a.dicOK {
+	if v.Info.Format != "utau" && !a.dicOK {
 		a.statusText = tr.ErrNoDic
 		a.statusIsError = true
 		return
@@ -572,19 +573,22 @@ func (a *App) synthesizeAsync(autoPlay bool) {
 	spd := int(math.Round(a.speed))
 	pit := int(math.Round(a.pitch))
 	fmtName := a.format
+	isUtau, bankPath := v.Info.Format == "utau", v.Info.Path
+	dicDir, userDic := a.dicResolved, a.cfg.UserDic
 
 	go func() {
 		t0 := time.Now()
-		lv, err := syllafmt.LoadVoiceWithOptions(opts, voiceName)
-		if err != nil {
-			a.runOnUI(func() {
-				a.synthesizing = false
-				a.statusIsError = true
-				a.statusText = err.Error()
-			})
-			return
+		var pcm []float32
+		var sr int
+		var err error
+		if isUtau {
+			pcm, sr, err = synthUtau(bankPath, dicDir, userDic, text, emo, spd)
+		} else {
+			var lv *syllafmt.LoadedVoice
+			if lv, err = syllafmt.LoadVoiceWithOptions(opts, voiceName); err == nil {
+				pcm, sr, err = lv.SynthesizeWithOptions(text, emo, spd, pit, opts)
+			}
 		}
-		pcm, sr, err := lv.SynthesizeWithOptions(text, emo, spd, pit, opts)
 		elapsed := time.Since(t0)
 		if err != nil {
 			a.runOnUI(func() {
@@ -852,7 +856,7 @@ func (a *App) exportTake(tk *synthTake) {
 	if fmtName == "" {
 		fmtName = "wav"
 	}
-	defName := fmt.Sprintf("voiceweak_%02d.%s", tk.ID, fmtName)
+	defName := fmt.Sprintf("voixium_%02d.%s", tk.ID, fmtName)
 	defPath := defName
 	if a.cfg.OutputDir != "" {
 		defPath = filepath.Join(a.cfg.OutputDir, defName)
@@ -863,13 +867,13 @@ func (a *App) exportTake(tk *synthTake) {
 			if ts.IsZero() {
 				ts = time.Now()
 			}
-			mobileName := fmt.Sprintf("voiceweak_%s_%02d.%s", ts.Format("20060102_150405"), tk.ID, fmtName)
+			mobileName := fmt.Sprintf("voixium_%s_%02d.%s", ts.Format("20060102_150405"), tk.ID, fmtName)
 			data, mimeType, encErr := syllafmt.EncodeAudio(tk.PCM, tk.SampleRate, fmtName)
 			if encErr != nil {
 				a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().ExportFailedFmt, encErr.Error())) })
 				return
 			}
-			tmpDir, merr := os.MkdirTemp("", "voiceweak-export-*")
+			tmpDir, merr := os.MkdirTemp("", "voixium-export-*")
 			if merr != nil {
 				a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().WriteFailedFmt, merr.Error())) })
 				return
@@ -885,21 +889,21 @@ func (a *App) exportTake(tk *synthTake) {
 					Display string `json:"display"`
 					URI     string `json:"uri"`
 				}
-				perr := mygo.Native("voiceweak_downloads").Call(
+				perr := mygo.Native("voixium_downloads").Call(
 					context.Background(),
 					"saveToDownloads",
 					map[string]string{
 						"src":    tmpPath,
 						"name":   mobileName,
 						"mime":   mimeType,
-						"subdir": "voiceweak",
+						"subdir": "voixium",
 					},
 					&res,
 				)
 				if perr == nil {
 					shown := res.Display
 					if shown == "" {
-						shown = "Download/voiceweak/" + mobileName
+						shown = "Download/voixium/" + mobileName
 					}
 					a.runOnUI(func() {
 						a.showToast(fmt.Sprintf(a.tr().SavedFileFmt, shown, formatBytes(len(data))))
@@ -968,14 +972,14 @@ func (a *App) shareTake(tk *synthTake) {
 	if fmtName == "" {
 		fmtName = "wav"
 	}
-	defName := fmt.Sprintf("voiceweak_%02d.%s", tk.ID, fmtName)
+	defName := fmt.Sprintf("voixium_%02d.%s", tk.ID, fmtName)
 	go func() {
 		data, _, encErr := syllafmt.EncodeAudio(tk.PCM, tk.SampleRate, fmtName)
 		if encErr != nil {
 			a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().ExportFailedFmt, encErr.Error())) })
 			return
 		}
-		shareDir := filepath.Join(os.TempDir(), "voiceweak-share")
+		shareDir := filepath.Join(os.TempDir(), "voixium-share")
 		_ = os.RemoveAll(shareDir)
 		if merr := os.MkdirAll(shareDir, 0o755); merr != nil {
 			a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().WriteFailedFmt, merr.Error())) })
@@ -1024,7 +1028,7 @@ func (a *App) installOVPKDialog() {
 			Title:    title,
 			Multiple: true,
 			Filters: []mygo.FileFilter{
-				{Name: "OVPK Voicebank", Extensions: []string{"ovpk"}},
+				{Name: "Voicebank (OVPK, UTAU .zip)", Extensions: []string{"ovpk", "zip"}},
 			},
 		})
 		if err != nil {
@@ -1037,7 +1041,7 @@ func (a *App) installOVPKDialog() {
 		defer cleanupPickedPaths(paths)
 		var names []string
 		for _, p := range paths {
-			nm, _, ierr := syllafmt.InstallOVPKFile(p, a.cfg.VoicesDir)
+			nm, ierr := installBank(p, a.cfg.VoicesDir)
 			if ierr != nil {
 				a.runOnUI(func() { a.showToast(fmt.Sprintf(a.tr().InstallFailedFmt, ierr.Error())) })
 				return
@@ -1253,7 +1257,7 @@ func (a *App) saveUserDictRows() {
 		return
 	}
 	var b strings.Builder
-	b.WriteString("# voiceweak custom user dictionary (UTF-8 CSV)\n")
+	b.WriteString("# voixium custom user dictionary (UTF-8 CSV)\n")
 	b.WriteString("# Format: surface,katakana_reading[,accent[,pos]]\n")
 	for _, r := range a.dictRows {
 		pos := r.POS

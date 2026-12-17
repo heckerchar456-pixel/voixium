@@ -1,18 +1,18 @@
 {
-  "name": "voiceweak",
-  "slug": "voiceweak",
-  "identifier": "org.dpdns.hanjomei.voiceweak",
+  "name": "voixium",
+  "slug": "voixium",
+  "identifier": "app.kindmops.voixium",
   "version": "0.1.0",
   "icon": "assets/icon.png",
-  "main": "./cmd/voiceweak",
+  "main": "./cmd/voixium",
   "out": "dist",
   "android": {
     "minSdk": 26,
     "versionCode": 1,
-    "splash": "#191114",
+    "splash": "#000000",
     "adaptiveIcon": {
       "foreground": "assets/android-icon-fg.png",
-      "background": "#1F1019"
+      "background": "#000000"
     }
   }
 }

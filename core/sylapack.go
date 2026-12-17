@@ -53,6 +53,7 @@ func (s *Sylapack) keystream(offset, length int) []byte {
 	binary.LittleEndian.PutUint32(nonce[4:], s.PackVer)
 	return Keystream(s.key, base, nonce, offset, length)
 }
+
 // helper bound to the builder via closure-free recomputation is wasteful;
 // xorInto XORs src into dst using the builder's keystream at offset.
 func (s *Sylapack) xorInto(dst []byte, src []byte, offset int) {
@@ -61,6 +62,7 @@ func (s *Sylapack) xorInto(dst []byte, src []byte, offset int) {
 		dst[i] = src[i] ^ ks[i]
 	}
 }
+
 // FileName returns the storage file name for a pack (sha256 of pack name).
 func FileName(packName string) string {
 	sum := sha256.Sum256([]byte(packName))

@@ -1,6 +1,6 @@
 {
   "mobile": {
-    "id": "voiceweak_downloads",
+    "id": "voixium_downloads",
     "android": {
       "sources": ["android/*.kt"],
       "class": "DownloadsPlugin"

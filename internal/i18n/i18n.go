@@ -1,6 +1,6 @@
 // Package i18n provides shared, compile-time-checked UI localization
 // (Simplified Chinese, Traditional Chinese, Japanese, English) for both
-// voiceweak's TUI and GUI.
+// voixium's TUI and GUI.
 package i18n
 
 import (
@@ -71,7 +71,7 @@ func Normalize(raw string) Lang {
 // DetectSystem inspects standard locale environment variables to select
 // ZH, ZHT, JA, or EN.
 func DetectSystem() Lang {
-	for _, key := range []string{"VOICEWEAK_LANG", "LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"} {
+	for _, key := range []string{"VOIXIUM_LANG", "LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"} {
 		v := strings.ToLower(strings.TrimSpace(os.Getenv(key)))
 		if v == "" || v == "c" || v == "posix" {
 			continue
@@ -546,7 +546,7 @@ var catEN = Catalog{
 	AddEntry:        "Add entry",
 	Add:             "Add",
 	DeleteEntry:     "Delete entry",
-	PlaceSurface:    "Surface (e.g. voiceweak)",
+	PlaceSurface:    "Surface (e.g. voixium)",
 	PlaceReading:    "Katakana or py:pinyin",
 	PlaceAccent:     "Accent (0 / 4 / LHHHH)",
 	PlacePOS:        "POS (名詞)",
@@ -556,7 +556,7 @@ var catEN = Catalog{
 	ColAccent:       "ACCENT",
 	ColPOS:          "POS",
 	AutoAccent:      "auto",
-	DictEmpty:       "No custom rows yet. Add a word above or run `voiceweak config init`.",
+	DictEmpty:       "No custom rows yet. Add a word above or run `voixium config init`.",
 
 	ServerStopped:    "Server stopped",
 	ServerStoppedSub: "OpenAI SDK compatible · POST /v1/audio/speech",
@@ -646,7 +646,7 @@ var catEN = Catalog{
 	TUIConfirm:        "Confirm",
 	TUIExportedFmt:    "Exported %s (%s)",
 	TUIEditingBanner:  "Editing — press Esc to finish",
-	TUIQuitTitle:      "Quit voiceweak?",
+	TUIQuitTitle:      "Quit voixium?",
 	TUIQuitDesc:       "Press Enter, Y, Q, or Ctrl+C to exit, or Esc / N to stay.",
 	TUIQuitWarnAPI:    "• The local OpenAI API server is running and will stop.",
 	TUIQuitWarnDict:   "• user_dict.csv has unsaved changes.",
@@ -796,7 +796,7 @@ var catZH = Catalog{
 	AddEntry:        "添加词条",
 	Add:             "添加",
 	DeleteEntry:     "删除词条",
-	PlaceSurface:    "原词（如 voiceweak）",
+	PlaceSurface:    "原词（如 voixium）",
 	PlaceReading:    "片假名 或 py:拼音",
 	PlaceAccent:     "重音（0 / 4 / LHHHH）",
 	PlacePOS:        "词性（名詞）",
@@ -806,7 +806,7 @@ var catZH = Catalog{
 	ColAccent:       "重音",
 	ColPOS:          "词性",
 	AutoAccent:      "自动",
-	DictEmpty:       "暂无自定义词条。可在上方添加，或运行 `voiceweak config init` 生成模板。",
+	DictEmpty:       "暂无自定义词条。可在上方添加，或运行 `voixium config init` 生成模板。",
 
 	ServerStopped:    "服务已停止",
 	ServerStoppedSub: "兼容 OpenAI SDK · POST /v1/audio/speech",
@@ -896,7 +896,7 @@ var catZH = Catalog{
 	TUIConfirm:        "确认",
 	TUIExportedFmt:    "已导出 %s（%s）",
 	TUIEditingBanner:  "正在编辑 — 按 Esc 完成",
-	TUIQuitTitle:      "确认退出 voiceweak？",
+	TUIQuitTitle:      "确认退出 voixium？",
 	TUIQuitDesc:       "按 Enter、Y、Q 或 Ctrl+C 退出，按 Esc / N 取消。",
 	TUIQuitWarnAPI:    "• 本地 OpenAI API 服务正在运行，退出后将会停止。",
 	TUIQuitWarnDict:   "• user_dict.csv 存在尚未保存的修改。",
@@ -1046,7 +1046,7 @@ var catZHT = Catalog{
 	AddEntry:        "新增詞條",
 	Add:             "新增",
 	DeleteEntry:     "刪除詞條",
-	PlaceSurface:    "原詞（如 voiceweak）",
+	PlaceSurface:    "原詞（如 voixium）",
 	PlaceReading:    "片假名 或 py:拼音",
 	PlaceAccent:     "重音（0 / 4 / LHHHH）",
 	PlacePOS:        "詞性（名詞）",
@@ -1056,7 +1056,7 @@ var catZHT = Catalog{
 	ColAccent:       "重音",
 	ColPOS:          "詞性",
 	AutoAccent:      "自動",
-	DictEmpty:       "尚無自訂詞條。可在上方新增，或執行 `voiceweak config init` 產生範本。",
+	DictEmpty:       "尚無自訂詞條。可在上方新增，或執行 `voixium config init` 產生範本。",
 
 	ServerStopped:    "服務已停止",
 	ServerStoppedSub: "相容 OpenAI SDK · POST /v1/audio/speech",
@@ -1146,7 +1146,7 @@ var catZHT = Catalog{
 	TUIConfirm:        "確認",
 	TUIExportedFmt:    "已匯出 %s（%s）",
 	TUIEditingBanner:  "正在編輯 — 按 Esc 完成",
-	TUIQuitTitle:      "確定要離開 voiceweak 嗎？",
+	TUIQuitTitle:      "確定要離開 voixium 嗎？",
 	TUIQuitDesc:       "按 Enter、Y、Q 或 Ctrl+C 離開，按 Esc / N 取消。",
 	TUIQuitWarnAPI:    "• 本機 OpenAI API 服務正在執行，離開後將會停止。",
 	TUIQuitWarnDict:   "• user_dict.csv 尚有未儲存的變更。",
@@ -1296,7 +1296,7 @@ var catJA = Catalog{
 	AddEntry:        "項目を追加",
 	Add:             "追加",
 	DeleteEntry:     "削除",
-	PlaceSurface:    "表記（例: voiceweak）",
+	PlaceSurface:    "表記（例: voixium）",
 	PlaceReading:    "カタカナ / py:ピンイン",
 	PlaceAccent:     "アクセント（0 / 4 / LHHHH）",
 	PlacePOS:        "品詞（名詞）",
@@ -1306,7 +1306,7 @@ var catJA = Catalog{
 	ColAccent:       "アクセント",
 	ColPOS:          "品詞",
 	AutoAccent:      "自動",
-	DictEmpty:       "登録はまだありません。上から追加するか `voiceweak config init` を実行してください。",
+	DictEmpty:       "登録はまだありません。上から追加するか `voixium config init` を実行してください。",
 
 	ServerStopped:    "サーバー停止中",
 	ServerStoppedSub: "OpenAI SDK 互換 · POST /v1/audio/speech",
@@ -1396,7 +1396,7 @@ var catJA = Catalog{
 	TUIConfirm:        "確定",
 	TUIExportedFmt:    "%s を書き出しました（%s）",
 	TUIEditingBanner:  "編集中 — Esc で確定",
-	TUIQuitTitle:      "voiceweak を終了しますか？",
+	TUIQuitTitle:      "voixium を終了しますか？",
 	TUIQuitDesc:       "Enter・Y・Q・Ctrl+C で終了、Esc・N でキャンセルします。",
 	TUIQuitWarnAPI:    "• ローカル OpenAI API サーバーは終了時に停止します。",
 	TUIQuitWarnDict:   "• user_dict.csv に未保存の変更があります。",

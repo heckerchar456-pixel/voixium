@@ -1,4 +1,4 @@
-// Package tui implements voiceweak's Charm (bubbletea + bubbles + lipgloss)
+// Package tui implements voixium's Charm (bubbletea + bubbles + lipgloss)
 // terminal interface with Material Design 3 inspired dynamic accent themes,
 // multi-page navigation (Studio / Voices / Dict / API / Settings), live audio
 // playback via mygo/audio, Unicode waveform visualization, and shared i18n.
@@ -26,8 +26,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/egoist/mygo/audio"
 
-	syllafmt "voiceweak/core"
-	"voiceweak/internal/i18n"
+	syllafmt "voixium/core"
+	"voixium/internal/i18n"
 )
 
 type tabID int
@@ -309,7 +309,7 @@ func newModel(cfg *syllafmt.Config) model {
 	}
 
 	ta := textarea.New()
-	ta.SetValue("こんにちは、voiceweakです！")
+	ta.SetValue("こんにちは、voixiumです！")
 	ta.ShowLineNumbers = false
 	ta.Prompt = ""
 	ta.CharLimit = 2000
@@ -530,7 +530,7 @@ func (m *model) saveDict() {
 		return
 	}
 	var b strings.Builder
-	b.WriteString("# voiceweak custom user dictionary (UTF-8 CSV)\n")
+	b.WriteString("# voixium custom user dictionary (UTF-8 CSV)\n")
 	b.WriteString("# Format: surface,katakana_reading[,accent[,pos]]\n")
 	for _, r := range m.dictRows {
 		pos := r.POS
@@ -1484,7 +1484,7 @@ func (m model) renderHeader(p tuiPalette, tr *i18n.Catalog, w int) string {
 	}
 	brand := lipgloss.NewStyle().
 		Bold(true).Foreground(p.primary).Background(p.card).
-		Padding(0, 1).Render(brandGlyph + " voiceweak")
+		Padding(0, 1).Render(brandGlyph + " voixium")
 
 	tabs := []struct {
 		id    tabID
@@ -1963,7 +1963,7 @@ func (m model) renderAPI(p tuiPalette, tr *i18n.Catalog, w, h int) string {
 		}
 	}
 	sampleVoiceJSON := strings.ReplaceAll(strconv.Quote(sampleVoice), "'", `'\''`)
-	curlCmd := fmt.Sprintf(`curl -s http://%s/v1/audio/speech -H "Content-Type: application/json" -d '{"model":"tts-1","voice":%s,"input":"こんにちは、voiceweak！","response_format":"%s"}' -o speech.%s`,
+	curlCmd := fmt.Sprintf(`curl -s http://%s/v1/audio/speech -H "Content-Type: application/json" -d '{"model":"tts-1","voice":%s,"input":"こんにちは、voixium！","response_format":"%s"}' -o speech.%s`,
 		m.apiAddr, sampleVoiceJSON, m.apiDefFmt, m.apiDefFmt)
 	exCard := renderCard(p, w, false,
 		lipgloss.NewStyle().Bold(true).Foreground(p.text).Render(tr.QuickExample)+"\n"+

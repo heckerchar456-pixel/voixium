@@ -11,8 +11,8 @@ import (
 	"github.com/egoist/mygo/audio"
 	"github.com/egoist/mygo/ui"
 
-	syllafmt "voiceweak/core"
-	"voiceweak/internal/gui/md3"
+	syllafmt "voixium/core"
+	"voixium/internal/gui/md3"
 )
 
 func savePNG(t *testing.T, path string, tt *ui.Tester) {
@@ -96,7 +96,7 @@ func TestMD3GUINavigationAndSnapshots(t *testing.T) {
 	}
 	app := newApp(cfg, detectAndRegisterFont())
 	app.dictRows = []dictRow{
-		{Surface: "voiceweak", Reading: "ボイスウィーク", Accent: "4", POS: "名詞"},
+		{Surface: "voixium", Reading: "ボイシウム", Accent: "4", POS: "名詞"},
 		{Surface: "重音テト", Reading: "カサネテト", Accent: "LHHHH", POS: "名詞"},
 		{Surface: "OpenAI", Reading: "オープンエーアイ", Accent: "0", POS: "名詞"},
 	}
@@ -126,7 +126,7 @@ func TestMD3GUINavigationAndSnapshots(t *testing.T) {
 		Peaks: peaks, Duration: 4200 * time.Millisecond,
 	}
 	tk2 := &synthTake{
-		ID: 2, Text: "Hello world, this is voiceweak!",
+		ID: 2, Text: "Hello world, this is voixium!",
 		VoiceName: "邪神ちゃん", VoiceAlias: "Jashinchan", Emotion: "happy=80",
 		Speed: 108, Pitch: 25, Format: "wav", SampleRate: 48000,
 		Peaks: peaks, Duration: 2800 * time.Millisecond,
@@ -147,7 +147,7 @@ func TestMD3GUINavigationAndSnapshots(t *testing.T) {
 		t.Fatalf("studio view missing expected labels; got %q", tt.Texts())
 	}
 
-	snapDir := os.Getenv("VOICEWEAK_GUI_SNAP_DIR")
+	snapDir := os.Getenv("VOIXIUM_GUI_SNAP_DIR")
 	if snapDir != "" {
 		savePNG(t, filepath.Join(snapDir, "01_studio_light_teto.png"), tt)
 		app.wavyBar = false
@@ -269,7 +269,7 @@ func TestMD3GUIMobileLayoutAndSnapshots(t *testing.T) {
 	}
 	app := newApp(cfg, detectAndRegisterFont())
 	app.dictRows = []dictRow{
-		{Surface: "voiceweak", Reading: "ボイスウィーク", Accent: "4", POS: "名詞"},
+		{Surface: "voixium", Reading: "ボイシウム", Accent: "4", POS: "名詞"},
 		{Surface: "重音テト", Reading: "カサネテト", Accent: "LHHHH", POS: "名詞"},
 	}
 	peaks := make([]float32, 48)
@@ -282,7 +282,7 @@ func TestMD3GUIMobileLayoutAndSnapshots(t *testing.T) {
 		vName = v.Info.Name
 	}
 	tk1 := &synthTake{
-		ID: 1, Text: "[sweet=80]こんにちは、voiceweak！",
+		ID: 1, Text: "[sweet=80]こんにちは、voixium！",
 		VoiceName: vName, Emotion: "teto-sweet=80",
 		Speed: 100, Pitch: 0, Format: "wav", SampleRate: 48000,
 		Peaks: peaks, Duration: 3400 * time.Millisecond,
@@ -300,7 +300,7 @@ func TestMD3GUIMobileLayoutAndSnapshots(t *testing.T) {
 		t.Fatalf("mobile studio view missing expected label; got %q", tt.Texts())
 	}
 
-	snapDir := os.Getenv("VOICEWEAK_MOBILE_SNAP_DIR")
+	snapDir := os.Getenv("VOIXIUM_MOBILE_SNAP_DIR")
 	if snapDir != "" {
 		savePNG(t, filepath.Join(snapDir, "01_mobile_studio_dark_zh.png"), tt)
 		app.themeMode = md3.ModeLight

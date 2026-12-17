@@ -1,7 +1,7 @@
 package syllafmt
 
 // tts.go — pure-Go end-to-end offline TTS synthesizer.
-// Loads a voicebank either from a plaintext .ovpk archive or from voiceweak's
+// Loads a voicebank either from a plaintext .ovpk archive or from voixium's
 // own installed zero-key .sylapack storage directory, runs the pure-Go MeCab
 // UniDic frontend + pe.dnni + lm.dnni (+ charembeds cache) + im.dnni +
 // acc2int.dnni + am.dnni + vocoder.dnni (NHV), and writes 48 kHz 16-bit mono WAV.
@@ -26,16 +26,16 @@ import (
 
 // LoadedVoice holds a parsed, ready-to-synthesize voicebank.
 type LoadedVoice struct {
-	Name       string
-	SpeakerID  int
-	Styles     *Stylebook
-	PE         *PhoneEncoder
-	LM         *LangModel
-	IM         *IntonationModel
-	Acc2Int    *Acc2IntModel
-	AM         *AcousticModel
-	Vocoder    *NHV
-	Frontend   *JapaneseFrontend
+	Name      string
+	SpeakerID int
+	Styles    *Stylebook
+	PE        *PhoneEncoder
+	LM        *LangModel
+	IM        *IntonationModel
+	Acc2Int   *Acc2IntModel
+	AM        *AcousticModel
+	Vocoder   *NHV
+	Frontend  *JapaneseFrontend
 }
 
 type rawVoiceFiles struct {
@@ -232,11 +232,11 @@ func LoadVoiceFromOVPK(ovpkPath, dicDir, userDic string) (*LoadedVoice, error) {
 	return finalizeLoadedVoice(vj.Name, spkID, spkVec, sb, pe, lm, im, a2, am, nhv, fe), nil
 }
 
-// readVoiceweakZeroKeyPack reads back a .sylapack file written by voiceweak
+// readVoixiumZeroKeyPack reads back a .sylapack file written by voixium
 // install (NewSylapack uses an all-zero 32-byte stream key; see sylapack.go).
-// Official third-party DRM-keyed packs are intentionally rejected so voiceweak
+// Official third-party DRM-keyed packs are intentionally rejected so voixium
 // never extracts or uses DRM wrapping keys to decrypt external packs.
-func readVoiceweakZeroKeyPack(path string) (map[string][]byte, []string, error) {
+func readVoixiumZeroKeyPack(path string) (map[string][]byte, []string, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, nil, err
@@ -278,7 +278,7 @@ func readVoiceweakZeroKeyPack(path string) (map[string][]byte, []string, error) 
 	nEntries := int(binary.LittleEndian.Uint32(fields[0x18:]) >> 16)
 	payloadOff := int(binary.LittleEndian.Uint32(fields[0x1c:]))
 	if payloadOff != 0x170 || nTableA > 256 || nEntries > 4096 || entriesOff < payloadOff || entriesOff >= len(data) {
-		return nil, nil, fmt.Errorf("sylapack %s: not a voiceweak zero-key pack (load from .ovpk instead)", path)
+		return nil, nil, fmt.Errorf("sylapack %s: not a voixium zero-key pack (load from .ovpk instead)", path)
 	}
 	var tableA []string
 	if nTableA > 0 {
@@ -410,7 +410,7 @@ func normalizeNarratorQuery(query string, aliases map[string]string) string {
 }
 
 // findOVPK looks for a matching .ovpk archive in explicit path, voicesDir,
-// $VOICEWEAK_VOICES, standalone default voices dir, exe/cwd, or legacy parent.
+// $VOIXIUM_VOICES, standalone default voices dir, exe/cwd, or legacy parent.
 func findOVPK(voicesDir, storageDir, targetName string) string {
 	expTarget := expandHome(targetName)
 	if strings.HasSuffix(strings.ToLower(expTarget), ".ovpk") {
@@ -423,7 +423,7 @@ func findOVPK(voicesDir, storageDir, targetName string) string {
 	if voicesDir != "" {
 		dirs = append(dirs, expandHome(voicesDir))
 	}
-	if env := strings.TrimSpace(os.Getenv("VOICEWEAK_VOICES")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("VOIXIUM_VOICES")); env != "" {
 		dirs = append(dirs, expandHome(env))
 	}
 	dirs = append(dirs, filepath.Join(dataDir, "voices"))
@@ -539,7 +539,7 @@ func loadVoiceFromStoragePacks(storageDir, targetName, dicDir, userDic string) (
 	if idc.NarratorID != "" {
 		matchedName = idc.NarratorID
 	}
-	entMap, tableA, err := readVoiceweakZeroKeyPack(filepath.Join(storageDir, idc.Entrance+".sylapack"))
+	entMap, tableA, err := readVoixiumZeroKeyPack(filepath.Join(storageDir, idc.Entrance+".sylapack"))
 	if err != nil {
 		return nil, err
 	}
@@ -566,7 +566,7 @@ func loadVoiceFromStoragePacks(storageDir, targetName, dicDir, userDic string) (
 		}
 		seen[h] = true
 		pp := filepath.Join(storageDir, h+".sylapack")
-		m, _, err := readVoiceweakZeroKeyPack(pp)
+		m, _, err := readVoixiumZeroKeyPack(pp)
 		if err != nil {
 			continue
 		}
@@ -664,7 +664,7 @@ func loadUserDictCached(path string) (*UserDict, error) {
 func LoadVoiceWithOptions(opts SynthOptions, narrator string) (*LoadedVoice, error) {
 	dicDir, binUserDic, ok := LocateDicDirWithConfig(opts.DicDir, opts.StorageDir)
 	if !ok {
-		return nil, fmt.Errorf("MeCab dictionary directory not found (run `voiceweak install-dic <dir>` or set VOICEWEAK_DIC)")
+		return nil, fmt.Errorf("MeCab dictionary directory not found (run `voixium install-dic <dir>` or set VOIXIUM_DIC)")
 	}
 	aliases := loadLangAliases(opts.StorageDir, dicDir)
 	target := normalizeNarratorQuery(narrator, aliases)
@@ -704,7 +704,7 @@ func LoadVoiceWithOptions(opts SynthOptions, narrator string) (*LoadedVoice, err
 			}
 		}
 		if lv == nil && err == nil {
-			err = fmt.Errorf("narrator %q not found (run `voiceweak voicebanks` or `voiceweak install <file.ovpk>`)", narrator)
+			err = fmt.Errorf("narrator %q not found (run `voixium voicebanks` or `voixium install <file.ovpk>`)", narrator)
 		}
 	}
 	if err != nil {

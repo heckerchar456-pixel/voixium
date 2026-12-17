@@ -338,8 +338,8 @@ func flacCRC16(data []byte) uint16 {
 }
 
 type bitWriter struct {
-	buf  []byte
-	acc  uint64
+	buf   []byte
+	acc   uint64
 	nbits int
 }
 

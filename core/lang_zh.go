@@ -777,10 +777,10 @@ func pinyinSyllableToKatakana(syl string) string {
 
 	// Standard initials with 5-row kana bases + optional palatal row.
 	type iniRow struct {
-		a, i, u, e, o    string
-		ya, yu, ye, yo   string
-		ua, uo, uRoundO  string // optional overrides for -ua, -uo, -ong
-		eBack            string // Mandarin back unrounded -e ([ɤ])
+		a, i, u, e, o   string
+		ya, yu, ye, yo  string
+		ua, uo, uRoundO string // optional overrides for -ua, -uo, -ong
+		eBack           string // Mandarin back unrounded -e ([ɤ])
 	}
 	rows := map[string]iniRow{
 		"b": {a: "バ", i: "ビ", u: "ブ", e: "ベ", o: "ボ", ya: "ビャ", yu: "ビュ", ye: "ビェ", yo: "ビョ", uRoundO: "ボン", eBack: "バー"},

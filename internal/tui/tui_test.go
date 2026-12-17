@@ -12,8 +12,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	syllafmt "voiceweak/core"
-	"voiceweak/internal/i18n"
+	syllafmt "voixium/core"
+	"voixium/internal/i18n"
 )
 
 func TestTUINavigationI18nAndANSISnapshots(t *testing.T) {
@@ -41,7 +41,7 @@ func TestTUINavigationI18nAndANSISnapshots(t *testing.T) {
 		m.emoVals["teto-powerful"] = 25
 	}
 	m.dictRows = []dictRow{
-		{Surface: "voiceweak", Reading: "ボイスウィーク", Accent: "4", POS: "名詞"},
+		{Surface: "voixium", Reading: "ボイシウム", Accent: "4", POS: "名詞"},
 		{Surface: "重音テト", Reading: "カサネテト", Accent: "LHHHH", POS: "名詞"},
 		{Surface: "OpenAI", Reading: "オープンエーアイ", Accent: "0", POS: "名詞"},
 	}
@@ -58,7 +58,7 @@ func TestTUINavigationI18nAndANSISnapshots(t *testing.T) {
 		Peaks: peaks, Duration: 4200 * time.Millisecond,
 	}
 	tk2 := &synthTake{
-		ID: 2, Text: "Hello world, this is voiceweak!",
+		ID: 2, Text: "Hello world, this is voixium!",
 		VoiceName: "邪神ちゃん", Emotion: "happy=80",
 		Speed: 108, Pitch: 25, Format: "wav", SampleRate: 48000,
 		Peaks: peaks, Duration: 2800 * time.Millisecond,
@@ -68,7 +68,7 @@ func TestTUINavigationI18nAndANSISnapshots(t *testing.T) {
 	m.seekFrac = 0.44
 	m.status = "就绪 · 4.20s 音频（耗时 1.12s）"
 
-	outDir := os.Getenv("VOICEWEAK_TUI_SNAP_DIR")
+	outDir := os.Getenv("VOIXIUM_TUI_SNAP_DIR")
 	dump := func(name, content string) {
 		if outDir == "" {
 			return
@@ -348,7 +348,7 @@ func TestNoUnsetBackgroundLeak(t *testing.T) {
 		{"settings", func(m *model) { m.tab = tabSettings }},
 		{"quit-modal", func(m *model) { m.confirmQuit = true }},
 	}
-	dumpDir := os.Getenv("VOICEWEAK_TUI_BG_SNAP")
+	dumpDir := os.Getenv("VOIXIUM_TUI_BG_SNAP")
 	for _, tc := range views {
 		tc.setup(&m)
 		out := m.View()

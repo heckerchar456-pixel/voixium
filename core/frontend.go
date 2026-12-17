@@ -431,7 +431,7 @@ func isValidDicDir(d string) bool {
 }
 
 // LocateDicDirWithConfig locates a valid MeCab dictionary directory in priority
-// order: explicitDic > $VOICEWEAK_DIC > standalone default data/dic (portable
+// order: explicitDic > $VOIXIUM_DIC > standalone default data/dic (portable
 // or OS standard) > exe/cwd dic/ > ../dic > storage/dic.
 func LocateDicDirWithConfig(explicitDic, storageDir string) (dicDir, userDic string, ok bool) {
 	_, dataDir, _ := defaultDirs()
@@ -439,7 +439,7 @@ func LocateDicDirWithConfig(explicitDic, storageDir string) (dicDir, userDic str
 	if explicitDic != "" {
 		cands = append(cands, expandHome(explicitDic))
 	}
-	if env := strings.TrimSpace(os.Getenv("VOICEWEAK_DIC")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("VOIXIUM_DIC")); env != "" {
 		cands = append(cands, expandHome(env))
 	}
 	cands = append(cands, filepath.Join(dataDir, "dic"))

@@ -19,13 +19,13 @@ const NHVDefaultGain = 0.8912509381337456
 
 // NHV holds the parsed weights and configuration of a vocoder.dnni (_nhvpl3).
 type NHV struct {
-	NBands    int
-	GainLF    float32 // exp(logGainLF)
-	GainNoise float32 // exp(logGainNoise)
-	FeatDim   int     // 72
-	SampleRate int    // 48000
-	HopSec    float32 // 0.005
-	Hop       int     // 240
+	NBands     int
+	GainLF     float32 // exp(logGainLF)
+	GainNoise  float32 // exp(logGainNoise)
+	FeatDim    int     // 72
+	SampleRate int     // 48000
+	HopSec     float32 // 0.005
+	Hop        int     // 240
 
 	FeatNorm *Cmpu0
 	RdNet    *Modm0

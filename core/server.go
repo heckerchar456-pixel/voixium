@@ -40,7 +40,7 @@ type openAISpeechRequest struct {
 	Speed          *float64 `json:"speed"`
 	Instructions   string   `json:"instructions"` // accepted/ignored for gpt-4o-mini-tts clients
 
-	// Optional voiceweak extensions (ignored by strict OpenAI clients).
+	// Optional voixium extensions (ignored by strict OpenAI clients).
 	Emotion    string `json:"emotion"`
 	Pitch      *int   `json:"pitch"`
 	EnKatakana *bool  `json:"en_katakana"`
@@ -177,14 +177,14 @@ func NewOpenAIHandler(sc ServerConfig) http.Handler {
 			return
 		}
 		created := int64(1700000000)
-		models := []string{"tts-1", "tts-1-hd", "gpt-4o-mini-tts", "voiceweak"}
+		models := []string{"tts-1", "tts-1-hd", "gpt-4o-mini-tts", "voixium"}
 		data := make([]map[string]any, 0, len(models))
 		for _, id := range models {
 			data = append(data, map[string]any{
 				"id":       id,
 				"object":   "model",
 				"created":  created,
-				"owned_by": "voiceweak",
+				"owned_by": "voixium",
 			})
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -328,9 +328,9 @@ func NewOpenAIHandler(sc ServerConfig) http.Handler {
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("Content-Length", strconv.Itoa(len(encoded)))
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`inline; filename="speech.%s"`, fmtName))
-		w.Header().Set("X-Voiceweak-Voice", lv.Name)
-		w.Header().Set("X-Voiceweak-Format", fmtName)
-		w.Header().Set("X-Voiceweak-Sample-Rate", strconv.Itoa(sr))
+		w.Header().Set("X-Voixium-Voice", lv.Name)
+		w.Header().Set("X-Voixium-Format", fmtName)
+		w.Header().Set("X-Voixium-Sample-Rate", strconv.Itoa(sr))
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(encoded)
 	}
@@ -388,7 +388,7 @@ func ServeOpenAI(sc ServerConfig) error {
 			defFmt = "wav"
 		}
 	}
-	sc.Logger.Printf("voiceweak OpenAI-compatible TTS listening on http://%s (voicebanks=%d, dic_ok=%v, default_format=%s, ffmpeg=%v, auth=%v)",
+	sc.Logger.Printf("voixium OpenAI-compatible TTS listening on http://%s (voicebanks=%d, dic_ok=%v, default_format=%s, ffmpeg=%v, auth=%v)",
 		sc.Addr, len(vbs), dicOK, defFmt, HasFFmpeg(), sc.APIKey != "")
 	srv := &http.Server{
 		Addr:              sc.Addr,

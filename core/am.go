@@ -48,8 +48,8 @@ func (e *Modl4) Lookup(dst []float32, idx int) {
 // Modl3 is a PyTorch-convention unidirectional GRU (float32 weights).
 // 12 children: Wir, bir, Wiz, biz, Win, bin, Whr, bhr, Whz, bhz, Whn, bhn.
 type Modl3 struct {
-	InDim  int
-	HidDim int
+	InDim         int
+	HidDim        int
 	Wir, Wiz, Win *Prim0Mat
 	Whr, Whz, Whn *Prim0Mat
 	Bir, Biz, Bin []float32
@@ -309,12 +309,12 @@ func (m *Modm0Any) Forward(x []float32, T int) []float32 {
 
 // PhoneFeat describes one phone slot entering _mlien0 across im/acc2int/am.
 type PhoneFeat struct {
-	PhoneID int
-	LangID  int
-	Aux22   [22]float32 // 18 POS one-hot + word/mora start + accent L/H + phrase start
-	Pitch   float32     // normalized phone pitch from acc2int/im (in [0,1])
-	HasPitch bool
-	DurFrames int       // frame count (5ms/frame) from im
+	PhoneID   int
+	LangID    int
+	Aux22     [22]float32 // 18 POS one-hot + word/mora start + accent L/H + phrase start
+	Pitch     float32     // normalized phone pitch from acc2int/im (in [0,1])
+	HasPitch  bool
+	DurFrames int // frame count (5ms/frame) from im
 }
 
 // Mlien0 is the shared multilingual phone encoder:

@@ -19,7 +19,7 @@ import java.io.OutputStream
 
 /**
  * Android helper plugin providing:
- *  - saveToDownloads: direct MediaStore.Downloads write (Download/voiceweak/) on Android 10+
+ *  - saveToDownloads: direct MediaStore.Downloads write (Download/voixium/) on Android 10+
  *  - supportedEncoders: list of native MediaCodec audio formats (aac, and opus/ogg on API 29+)
  *  - encodeAudio: mono s16le PCM -> ADTS AAC (API 26+) or OggOpus (API 29+) via MediaCodec
  */
@@ -42,7 +42,7 @@ class DownloadsPlugin : MyGoPlugin {
 
     private fun saveToDownloads(args: JSONObject, reply: PluginReply) {
         val srcPath = args.optString("src", "")
-        val fileName = args.optString("name", "").replace('/', '_').ifEmpty { "voiceweak.wav" }
+        val fileName = args.optString("name", "").replace('/', '_').ifEmpty { "voixium.wav" }
         val ext = fileName.substringAfterLast('.', "").lowercase()
         val fallbackMime = args.optString("mime", "application/octet-stream").ifEmpty { "application/octet-stream" }
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: fallbackMime

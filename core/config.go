@@ -28,22 +28,22 @@ type GUIPrefs struct {
 
 // Config holds user-configurable defaults persisted in config.json.
 type Config struct {
-	VoicesDir        string    `json:"voices_dir,omitempty"`
-	DicDir           string    `json:"dic_dir,omitempty"`
-	UserDic          string    `json:"user_dic,omitempty"`
-	StorageDir       string    `json:"storage_dir,omitempty"` // optional legacy .sylapack dir
-	OutputDir        string    `json:"output_dir,omitempty"`
-	DefaultNarrator  string    `json:"default_narrator,omitempty"`
-	DefaultEmotion   string    `json:"default_emotion,omitempty"`
-	DefaultFormat    string    `json:"default_format,omitempty"` // wav, flac, pcm, mp3, opus, ogg, aac
-	DefaultSpeed     int       `json:"default_speed,omitempty"`
-	DefaultPitch     int       `json:"default_pitch,omitempty"`
+	VoicesDir       string    `json:"voices_dir,omitempty"`
+	DicDir          string    `json:"dic_dir,omitempty"`
+	UserDic         string    `json:"user_dic,omitempty"`
+	StorageDir      string    `json:"storage_dir,omitempty"` // optional legacy .sylapack dir
+	OutputDir       string    `json:"output_dir,omitempty"`
+	DefaultNarrator string    `json:"default_narrator,omitempty"`
+	DefaultEmotion  string    `json:"default_emotion,omitempty"`
+	DefaultFormat   string    `json:"default_format,omitempty"` // wav, flac, pcm, mp3, opus, ogg, aac
+	DefaultSpeed    int       `json:"default_speed,omitempty"`
+	DefaultPitch    int       `json:"default_pitch,omitempty"`
 	EnglishKatakana *bool     `json:"english_katakana,omitempty"` // default true
 	RussianKatakana *bool     `json:"russian_katakana,omitempty"` // default true
 	InlineTags      *bool     `json:"inline_tags,omitempty"`      // default true
 	ZhApprox        bool      `json:"zh_approx,omitempty"`        // default false
-	Language         string    `json:"language,omitempty"`           // "auto", "zh", "ja", "en"
-	GUI              *GUIPrefs `json:"gui,omitempty"`
+	Language        string    `json:"language,omitempty"`         // "auto", "zh", "ja", "en"
+	GUI             *GUIPrefs `json:"gui,omitempty"`
 
 	// LoadedFrom records the config file path used (empty if defaults only).
 	LoadedFrom string `json:"-"`
@@ -53,9 +53,9 @@ type Config struct {
 
 // SynthOptions controls optional frontend/text normalization behaviors.
 type SynthOptions struct {
-	VoicesDir        string
-	DicDir           string
-	UserDic          string // path to plain-text user_dict.csv (or MeCab .dic)
+	VoicesDir       string
+	DicDir          string
+	UserDic         string // path to plain-text user_dict.csv (or MeCab .dic)
 	StorageDir      string // optional legacy storage dir
 	EnglishKatakana bool
 	RussianKatakana bool
@@ -133,7 +133,7 @@ func dirExists(p string) bool {
 }
 
 func defaultDirs() (cfgDir, dataDir string, portable bool) {
-	if envHome := strings.TrimSpace(os.Getenv("VOICEWEAK_HOME")); envHome != "" {
+	if envHome := strings.TrimSpace(os.Getenv("VOIXIUM_HOME")); envHome != "" {
 		h := expandHome(envHome)
 		return h, h, true
 	}
@@ -153,7 +153,7 @@ func defaultDirs() (cfgDir, dataDir string, portable bool) {
 			uc = "."
 		}
 	}
-	cfgDir = filepath.Join(uc, "voiceweak")
+	cfgDir = filepath.Join(uc, "voixium")
 	switch runtime.GOOS {
 	case "linux":
 		xdg := strings.TrimSpace(os.Getenv("XDG_DATA_HOME"))
@@ -164,9 +164,9 @@ func defaultDirs() (cfgDir, dataDir string, portable bool) {
 				xdg = uc
 			}
 		}
-		dataDir = filepath.Join(xdg, "voiceweak")
+		dataDir = filepath.Join(xdg, "voixium")
 	default:
-		// macOS (~/Library/Application Support/voiceweak) and Windows (%APPDATA%\voiceweak)
+		// macOS (~/Library/Application Support/voixium) and Windows (%APPDATA%\voixium)
 		dataDir = cfgDir
 	}
 	return cfgDir, dataDir, false
@@ -174,7 +174,7 @@ func defaultDirs() (cfgDir, dataDir string, portable bool) {
 
 // DefaultConfigPath returns the path where config.json is read/written by default.
 func DefaultConfigPath() string {
-	if env := strings.TrimSpace(os.Getenv("VOICEWEAK_CONFIG")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("VOIXIUM_CONFIG")); env != "" {
 		return expandHome(env)
 	}
 	cfgDir, _, _ := defaultDirs()
@@ -182,8 +182,8 @@ func DefaultConfigPath() string {
 }
 
 // LoadConfig loads config.json (from explicitPath if set, else DefaultConfigPath),
-// applies environment overrides (VOICEWEAK_VOICES, VOICEWEAK_DIC, VOICEWEAK_USER_DIC,
-// VOICEWEAK_STORAGE), and fills in sensible standalone defaults (falling back to
+// applies environment overrides (VOIXIUM_VOICES, VOIXIUM_DIC, VOIXIUM_USER_DIC,
+// VOIXIUM_STORAGE), and fills in sensible standalone defaults (falling back to
 // legacy storage layouts only when no standalone paths exist).
 func LoadConfig(explicitPath string) (*Config, error) {
 	cfgDir, dataDir, portable := defaultDirs()
@@ -227,19 +227,19 @@ func LoadConfig(explicitPath string) (*Config, error) {
 	}
 
 	// Environment variable overrides.
-	if v := strings.TrimSpace(os.Getenv("VOICEWEAK_VOICES")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("VOIXIUM_VOICES")); v != "" {
 		cfg.VoicesDir = v
 	}
-	if v := strings.TrimSpace(os.Getenv("VOICEWEAK_DIC")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("VOIXIUM_DIC")); v != "" {
 		cfg.DicDir = v
 	}
-	if v := strings.TrimSpace(os.Getenv("VOICEWEAK_USER_DIC")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("VOIXIUM_USER_DIC")); v != "" {
 		cfg.UserDic = v
 	}
-	if v := strings.TrimSpace(os.Getenv("VOICEWEAK_STORAGE")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("VOIXIUM_STORAGE")); v != "" {
 		cfg.StorageDir = v
 	}
-	if v := strings.TrimSpace(os.Getenv("VOICEWEAK_LANG")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("VOIXIUM_LANG")); v != "" {
 		cfg.Language = v
 	}
 
@@ -266,7 +266,7 @@ func SaveConfig(path string, cfg *Config) error {
 }
 
 // StarterUserDictContent returns a commented starter user_dict.csv template.
-const StarterUserDictContent = `# voiceweak custom user dictionary (UTF-8 CSV)
+const StarterUserDictContent = `# voixium custom user dictionary (UTF-8 CSV)
 # Format: surface,reading[,accent[,pos]]
 #   reading: katakana/hiragana, or "py:<mandarin pinyin>" (e.g. py:chong yin)
 #   accent:  optional integer nucleus (0=heiban, 1=atamadaka, 2..=nakadaka/odaka)
@@ -279,7 +279,7 @@ const StarterUserDictContent = `# voiceweak custom user dictionary (UTF-8 CSV)
 # Examples:
 # myterm,マイターム,0,名詞
 # 银行,py:yin hang,0,名詞
-voiceweak,ボイスウィーク,4,名詞
+voixium,ボイシウム,4,名詞
 `
 
 // InstallOVPKFile validates ovpkPath and copies it directly into voicesDir as
@@ -374,15 +374,15 @@ func InstallDicFiles(srcDir, dstDir string) ([]string, error) {
 }
 
 var knownDicFiles = map[string]bool{
-	"sys.dic":              true,
-	"unk.dic":              true,
-	"char.bin":             true,
-	"matrix.bin.400.usi":   true,
-	"matrix.bin.400.vhti":  true,
-	"matrix.bin":           true,
-	"dicrc":                true,
-	"dic_ja.dic":           true,
-	"lang_en.txt":          true,
+	"sys.dic":             true,
+	"unk.dic":             true,
+	"char.bin":            true,
+	"matrix.bin.400.usi":  true,
+	"matrix.bin.400.vhti": true,
+	"matrix.bin":          true,
+	"dicrc":               true,
+	"dic_ja.dic":          true,
+	"lang_en.txt":         true,
 }
 
 func missingDicRequirements(dir string) []string {
@@ -782,7 +782,7 @@ func ListVoicebanksWithDic(voicesDir, storageDir, dicDir string) []VoicebankInfo
 	if voicesDir != "" {
 		ovpkDirs = append(ovpkDirs, expandHome(voicesDir))
 	}
-	if env := strings.TrimSpace(os.Getenv("VOICEWEAK_VOICES")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("VOIXIUM_VOICES")); env != "" {
 		ovpkDirs = append(ovpkDirs, expandHome(env))
 	}
 	if res := strings.TrimSpace(os.Getenv("MYGO_RESOURCES")); res != "" {
@@ -895,7 +895,7 @@ func LoadVoicebankAvatar(info VoicebankInfo) ([]byte, error) {
 			return nil, err
 		}
 		packPath := filepath.Join(filepath.Dir(info.Path), idc.Entrance+".sylapack")
-		m, _, err := readVoiceweakZeroKeyPack(packPath)
+		m, _, err := readVoixiumZeroKeyPack(packPath)
 		if err != nil {
 			return nil, err
 		}

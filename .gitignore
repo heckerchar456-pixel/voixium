@@ -1,6 +1,6 @@
 # Compiled binaries and packaging outputs
-/voiceweak
-/voiceweak-*
+/voixium
+/voixium-*
 *.exe
 /.mygo/
 /dist/

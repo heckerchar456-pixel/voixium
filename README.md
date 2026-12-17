@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="voiceweak logo" width="340" />
+<img src="assets/logo.png" alt="voixium logo" width="340" />
 
 **Standalone, fast, pure-Go offline TTS engine — CLI, OpenAI-compatible HTTP API, TUI, native Material Design 3 GUI, and Android.**
 
@@ -21,10 +21,10 @@ One self-contained binary provides **four interfaces**, zero Python/ONNX runtime
 
 | Interface | Command | Highlights |
 | --- | --- | --- |
-| **CLI** | `voiceweak say` (`s`) | Scriptable batch/stdin/stdout synthesis, voicebank & dictionary management, JSON listing |
-| **HTTP API** | `voiceweak serve` (`srv`) | OpenAI-compatible `POST /v1/audio/speech`, Bearer auth, optional voicebank preloading |
-| **TUI** | `voiceweak tui` (`t`) | Charm `bubbletea` terminal studio with full mouse/slider drag support and playback history |
-| **Desktop & Android GUI** | `voiceweak gui` (`g`) | Native GPU-rendered Material Design 3 Expressive UI via `mygo/ui` (zero webview), adaptive `<720dp` phone layout, `MediaStore` Downloads export & system share |
+| **CLI** | `voixium say` (`s`) | Scriptable batch/stdin/stdout synthesis, voicebank & dictionary management, JSON listing |
+| **HTTP API** | `voixium serve` (`srv`) | OpenAI-compatible `POST /v1/audio/speech`, Bearer auth, optional voicebank preloading |
+| **TUI** | `voixium tui` (`t`) | Charm `bubbletea` terminal studio with full mouse/slider drag support and playback history |
+| **Desktop & Android GUI** | `voixium gui` (`g`) | Native GPU-rendered Material Design 3 Expressive UI via `mygo/ui` (zero webview), adaptive `<720dp` phone layout, `MediaStore` Downloads export & system share |
 
 ### Key Capabilities
 
@@ -38,7 +38,7 @@ One self-contained binary provides **four interfaces**, zero Python/ONNX runtime
 
 ## Screenshots
 
-### Desktop GUI (`voiceweak gui`)
+### Desktop GUI (`voixium gui`)
 
 <p align="center">
   <img src="assets/screenshots/desktop-studio-dark.png" alt="Desktop Studio — Dark Theme" width="100%" />
@@ -58,7 +58,7 @@ One self-contained binary provides **four interfaces**, zero Python/ONNX runtime
   </tr>
 </table>
 
-### Terminal UI (`voiceweak tui`)
+### Terminal UI (`voixium tui`)
 
 <p align="center">
   <img src="assets/screenshots/tui-studio.png" alt="Terminal UI Studio" width="100%" />
@@ -70,70 +70,70 @@ One self-contained binary provides **four interfaces**, zero Python/ONNX runtime
 
 ```bash
 # 1. Build standalone desktop binary (pure Go, no CGO)
-CGO_ENABLED=0 go build -o voiceweak ./cmd/voiceweak
+CGO_ENABLED=0 go build -o voixium ./cmd/voixium
 
 # 2. Install a voicebank package and MeCab UniDic dictionary (directory or .zip)
-./voiceweak install /path/to/voicebank.ovpk
-./voiceweak install-dic /path/to/dic          # also accepts voiceweak-dic.zip
+./voixium install /path/to/voicebank.ovpk
+./voixium install-dic /path/to/dic          # also accepts voixium-dic.zip
 
 # 3. Inspect installed voicebanks and emotion keys
-./voiceweak voicebanks
-./voiceweak emotions -n "Kasane Teto"
+./voixium voicebanks
+./voixium emotions -n "Kasane Teto"
 
 # 4. Synthesize speech
-./voiceweak say -n Jashinchan -s "こんにちは！" -o out.wav
+./voixium say -n Jashinchan -s "こんにちは！" -o out.wav
 
-./voiceweak say -n "Kasane Teto" \
+./voixium say -n "Kasane Teto" \
   -s "[sweet=90]おはよう！[pause=300ms][whisper=90,speed=88]実はね、内緒の話があるんだ…" \
   -o teto.flac
 
 # Pipe text from stdin or write raw audio to stdout
-echo "Hello from voiceweak!" | ./voiceweak say -n teto -s - -f mp3 -o hello.mp3
+echo "Hello from voixium!" | ./voixium say -n teto -s - -f mp3 -o hello.mp3
 
 # 5. Launch interactive interfaces or HTTP API
-./voiceweak tui
-./voiceweak gui
-./voiceweak serve --addr 127.0.0.1:8080
+./voixium tui
+./voixium gui
+./voixium serve --addr 127.0.0.1:8080
 ```
 
 ### Getting a MeCab Dictionary
 
-`voiceweak` requires a compiled UTF-8 MeCab binary dictionary containing `sys.dic`, `unk.dic`, `char.bin`, and either standard `matrix.bin` or SVDS-compressed `matrix.bin.400.usi` + `matrix.bin.400.vhti` (optional companions: `dicrc`, `dic_ja.dic`, `lang_en.txt`). **UniDic** is recommended because it provides pitch-accent sandhi metadata (`aType`/`aConType`/`aModType`).
+`voixium` requires a compiled UTF-8 MeCab binary dictionary containing `sys.dic`, `unk.dic`, `char.bin`, and either standard `matrix.bin` or SVDS-compressed `matrix.bin.400.usi` + `matrix.bin.400.vhti` (optional companions: `dicrc`, `dic_ja.dic`, `lang_en.txt`). **UniDic** is recommended because it provides pitch-accent sandhi metadata (`aType`/`aConType`/`aModType`).
 
 - **Quickest (`unidic-lite`, compact UniDic 2.1.2):**
   ```bash
   pip install unidic-lite
   DIC=$(python3 -c "import unidic_lite; print(unidic_lite.DICDIR)")
-  ./voiceweak install-dic "$DIC"
+  ./voixium install-dic "$DIC"
   ```
-- **Full NINJAL UniDic (2.1–3.1):** download a compiled binary archive (e.g. `unidic-mecab-2.1.2_bin.zip`) from the [UniDic downloads page](https://clrd.ninjal.ac.jp/unidic/download.html) and pass the `.zip` directly to `./voiceweak install-dic`, or run:
+- **Full NINJAL UniDic (2.1–3.1):** download a compiled binary archive (e.g. `unidic-mecab-2.1.2_bin.zip`) from the [UniDic downloads page](https://clrd.ninjal.ac.jp/unidic/download.html) and pass the `.zip` directly to `./voixium install-dic`, or run:
   ```bash
   pip install unidic && python3 -m unidic download
-  ./voiceweak install-dic "$(python3 -c 'import unidic; print(unidic.DICDIR)')"
+  ./voixium install-dic "$(python3 -c 'import unidic; print(unidic.DICDIR)')"
   ```
 - **Linux package fallback (`IPADIC`, no pitch-accent sandhi columns):**
   ```bash
   sudo apt install mecab-ipadic-utf8
-  ./voiceweak install-dic /var/lib/mecab/dic/ipadic-utf8
+  ./voixium install-dic /var/lib/mecab/dic/ipadic-utf8
   ```
 - **Android import:** package the dictionary files into a single `.zip` (at the archive root or inside `dic/`) and import it from the **Voices** tab:
   ```bash
-  zip -j voiceweak-dic.zip "$DIC"/{sys.dic,unk.dic,char.bin,matrix.bin,dicrc}
+  zip -j voixium-dic.zip "$DIC"/{sys.dic,unk.dic,char.bin,matrix.bin,dicrc}
   ```
 
 ### CLI Subcommands
 
 | Command | Aliases | Purpose |
 | --- | --- | --- |
-| `voiceweak say [flags] [text]` | `s` | Synthesize speech to file or stdout (`-o -`) |
-| `voiceweak voicebanks [flags]` | `ls`, `vb` | List discovered voicebanks, aliases, and emotions (`--json`) |
-| `voiceweak emotions -n <name>` | `emo`, `e` | Print emotion keys for a voicebank (`--json`) |
-| `voiceweak install <file>` | `i` | Copy a voicebank archive into `voices_dir` |
-| `voiceweak install-dic <dir\|zip>` | — | Import MeCab UniDic files (SVDS or standard `matrix.bin`) |
-| `voiceweak config [init]` | `cfg` | Show active paths/settings, or scaffold `config.json` & `user_dict.csv` |
-| `voiceweak serve [flags]` | `srv` | Run the OpenAI-compatible HTTP server |
-| `voiceweak tui [flags]` | `t` | Launch the terminal UI |
-| `voiceweak gui [flags]` | `g` | Launch the native Material Design 3 GUI |
+| `voixium say [flags] [text]` | `s` | Synthesize speech to file or stdout (`-o -`) |
+| `voixium voicebanks [flags]` | `ls`, `vb` | List discovered voicebanks, aliases, and emotions (`--json`) |
+| `voixium emotions -n <name>` | `emo`, `e` | Print emotion keys for a voicebank (`--json`) |
+| `voixium install <file>` | `i` | Copy a voicebank archive into `voices_dir` |
+| `voixium install-dic <dir\|zip>` | — | Import MeCab UniDic files (SVDS or standard `matrix.bin`) |
+| `voixium config [init]` | `cfg` | Show active paths/settings, or scaffold `config.json` & `user_dict.csv` |
+| `voixium serve [flags]` | `srv` | Run the OpenAI-compatible HTTP server |
+| `voixium tui [flags]` | `t` | Launch the terminal UI |
+| `voixium gui [flags]` | `g` | Launch the native Material Design 3 GUI |
 
 ---
 
@@ -216,7 +216,7 @@ UTF-8 CSV edited directly or inside the GUI **Dict** tab (longest match wins; AS
 # Format: surface,reading[,accent[,pos]]
 重音テト,カサネテト,LHHHH,名詞
 重音Teto,py:chong yin te tuo,0,名詞
-voiceweak,ボイスウィーク,4,名詞
+voixium,ボイシウム,4,名詞
 ```
 
 > Precedence order: **Inline `{surface|reading}`** → **`user_dict.csv`** → **Polyphone phrase table** → **Single-char / MeCab G2P**.
@@ -226,7 +226,7 @@ voiceweak,ボイスウィーク,4,名詞
 ## OpenAI-Compatible HTTP API
 
 ```bash
-voiceweak serve --addr 127.0.0.1:8080 --api-key YOUR_KEY --preload
+voixium serve --addr 127.0.0.1:8080 --api-key YOUR_KEY --preload
 ```
 
 Endpoints: `POST /v1/audio/speech` · `GET /v1/models` · `GET /v1/audio/voices` · `GET /health`
@@ -258,10 +258,10 @@ Optional JSON extensions beyond the standard OpenAI schema:
 
 ## Configuration & Portable Mode
 
-Run `voiceweak config init` to generate `config.json` and a starter `user_dict.csv`.
+Run `voixium config init` to generate `config.json` and a starter `user_dict.csv`.
 
-- **Portable mode**: place `config.json`, `voices/`, or `dic/` next to the binary, or set `$VOICEWEAK_HOME`.
-- **Environment variables**: `$VOICEWEAK_VOICES`, `$VOICEWEAK_DIC`, `$VOICEWEAK_USER_DIC`, `$VOICEWEAK_STORAGE`, `$VOICEWEAK_LANG`, `$VOICEWEAK_API_KEY`.
+- **Portable mode**: place `config.json`, `voices/`, or `dic/` next to the binary, or set `$VOIXIUM_HOME`.
+- **Environment variables**: `$VOIXIUM_VOICES`, `$VOIXIUM_DIC`, `$VOIXIUM_USER_DIC`, `$VOIXIUM_STORAGE`, `$VOIXIUM_LANG`, `$VOIXIUM_API_KEY`.
 - **In-memory take budgets**:
   - Desktop GUI: max **20 takes** / **128 MiB** PCM
   - Mobile GUI: max **10 takes** / **48 MiB** PCM (and max 1 cached voicebank in RAM)
@@ -275,9 +275,9 @@ Run `voiceweak config init` to generate `config.json` and a starter `user_dict.c
 ### Desktop (pure Go, no CGO)
 
 ```bash
-CGO_ENABLED=0 go build -o voiceweak ./cmd/voiceweak
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o voiceweak.exe ./cmd/voiceweak
-CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -o voiceweak-darwin ./cmd/voiceweak
+CGO_ENABLED=0 go build -o voixium ./cmd/voixium
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o voixium.exe ./cmd/voixium
+CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -o voixium-darwin ./cmd/voixium
 ```
 
 ### Android (`arm64-v8a` APK & AAB)
@@ -289,21 +289,21 @@ JAVA_HOME=/path/to/jdk-17 \
   go run github.com/egoist/mygo/cmd/mygo@v0.10.0 build -platform android/arm64
 
 # Verify 16 KB page alignment & APK signature
-zipalign -c -P 16 4 dist/android/voiceweak-0.1.0.apk
-apksigner verify dist/android/voiceweak-0.1.0.apk
+zipalign -c -P 16 4 dist/android/voixium-0.1.0.apk
+apksigner verify dist/android/voixium-0.1.0.apk
 
 # Install via ADB
-adb install -r dist/android/voiceweak-0.1.0.apk
+adb install -r dist/android/voixium-0.1.0.apk
 ```
 
-The Android build (`mygo.json`) skips embedding the desktop 5 MB `GoogleSans.ttf` font and bundles [DownloadsPlugin.kt](internal/gui/android/DownloadsPlugin.kt) for zero-permission `Download/voiceweak/` export (`MediaStore.Downloads`, Android 10+) and native `MediaCodec` AAC/OPUS encoding.
+The Android build (`mygo.json`) skips embedding the desktop 5 MB `GoogleSans.ttf` font and bundles [DownloadsPlugin.kt](internal/gui/android/DownloadsPlugin.kt) for zero-permission `Download/voixium/` export (`MediaStore.Downloads`, Android 10+) and native `MediaCodec` AAC/OPUS encoding.
 
 ---
 
 ## Project Layout
 
 ```text
-cmd/voiceweak/          CLI entrypoint & subcommand routing
+cmd/voixium/          CLI entrypoint & subcommand routing
 core/                   TTS engine, SIMD matmul (.s), WaveNet/NHV, MeCab mmap,
                         inline tags, EN/RU/ZH G2P, audio encoders, HTTP API
 internal/gui/           Native MD3 Expressive GUI + Android Kotlin plugin
@@ -316,11 +316,11 @@ mygo.json               Android app packaging manifest
 
 ## Acknowledgements
 
-`voiceweak` would not be possible without the following open-source libraries, datasets, tools, and research:
+`voixium` would not be possible without the following open-source libraries, datasets, tools, and research:
 
 ### Open-Source Libraries & Dependencies
 
-| Project | Author / Org | Role in `voiceweak` | License |
+| Project | Author / Org | Role in `voixium` | License |
 | --- | --- | --- | --- |
 | [`mygo`](https://github.com/egoist/mygo) | EGOIST & MyGo contributors | Native GPU-rendered UI, cross-platform audio playback, and Android packaging runtime | MIT |
 | [`bubbletea`](https://github.com/charmbracelet/bubbletea), [`bubbles`](https://github.com/charmbracelet/bubbles), [`lipgloss`](https://github.com/charmbracelet/lipgloss) | Charmbracelet | Interactive terminal UI framework, input widgets, and layout styling | MIT |
@@ -350,9 +350,13 @@ mygo.json               Android app packaging manifest
 
 ## License
 
-`voiceweak` source code is licensed under the **[MIT License](LICENSE)**.
+`voixium` source code is licensed under the **[MIT License](LICENSE)**.
 
 When distributing compiled binaries, note the bundled third-party components:
 - [`github.com/braheezy/shine-mp3`](https://github.com/braheezy/shine-mp3) is statically linked under the **GNU Library General Public License v2.0 (LGPL-2.0)** — users can rebuild/relink with a modified copy directly via `go build`.
 - `core/zh_phrases.txt.gz` is derived from [`mozillazg/phrase-pinyin-data`](https://github.com/mozillazg/phrase-pinyin-data) v0.20.1 (**MIT**, Copyright © 2017 mozillazg).
 - Desktop builds embed **Google Sans** (`internal/gui/fonts/GoogleSans.ttf`) under the **[SIL Open Font License 1.1](internal/gui/fonts/OFL.txt)** (excluded from Android builds).
+
+## Créditos
+
+Voixium se basa en voiceweak, © 2026 not-hanjo-mei (licencia MIT, ver LICENSE).
