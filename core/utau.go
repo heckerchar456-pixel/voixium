@@ -35,7 +35,9 @@ type UtauBank struct {
 	suffixes []string
 	closer   io.Closer
 	colors   map[string][]utauAffix
-	Color    string // selected voice color, "" = default
+	yamlMeta utauMeta // character.yaml (preferred)
+	txtMeta  utauMeta // character.txt
+	Color    string   // selected voice color, "" = default
 }
 
 // sjis decodes legacy text (oto.ini, character.txt...): UTF-8 as is, then
@@ -133,7 +135,12 @@ func OpenUtauBank(p string) (*UtauBank, error) {
 			if err != nil {
 				return nil, err
 			}
+			b.yamlMeta.merge(parseUtauMeta(path.Dir(n), sjis(raw), ':'))
 			b.parseSubbanks(sjis(raw))
+		case "character.txt":
+			if raw, err := b.read(n); err == nil {
+				b.txtMeta.merge(parseUtauMeta(path.Dir(n), sjis(raw), '='))
+			}
 		case "prefix.map":
 			raw, err := b.read(n)
 			if err != nil {
@@ -181,28 +188,6 @@ func (b *UtauBank) read(n string) ([]byte, error) {
 		return io.ReadAll(rc)
 	}
 	return fs.ReadFile(b.fsys, inner)
-}
-
-// Name returns the voicebank name declared in character.txt ("" if none).
-func (b *UtauBank) Name() string {
-	raw, err := b.read(b.lower["character.txt"])
-	if err != nil {
-		for n := range b.names {
-			if strings.EqualFold(path.Base(n), "character.txt") {
-				raw, err = b.read(n)
-				break
-			}
-		}
-	}
-	if err != nil {
-		return ""
-	}
-	for _, l := range strings.Split(sjis(raw), "\n") {
-		if k, v, ok := strings.Cut(strings.TrimSpace(l), "="); ok && strings.EqualFold(strings.TrimSpace(k), "name") {
-			return strings.TrimSpace(v)
-		}
-	}
-	return ""
 }
 
 func (b *UtauBank) parseOto(dir, text string) {

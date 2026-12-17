@@ -66,6 +66,12 @@ func listUtau(voicesDir string) []syllafmt.VoicebankInfo {
 		info := syllafmt.VoicebankInfo{Name: name, Format: "utau", Path: p}
 		if b, err := syllafmt.OpenUtauBank(p); err == nil {
 			info.Emotions = b.Colors()
+			if n := b.Name(); n != "" {
+				info.Name = n // character.yaml / character.txt name
+			}
+			if a := b.Author(); a != "" {
+				info.Aliases = []string{a}
+			}
 			b.Close()
 		}
 		out = append(out, info)

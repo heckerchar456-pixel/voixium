@@ -871,6 +871,14 @@ func LoadVoicebankAvatar(info VoicebankInfo) ([]byte, error) {
 	if info.Path == "" {
 		return nil, nil
 	}
+	if info.Format == "utau" {
+		b, err := OpenUtauBank(info.Path)
+		if err != nil {
+			return nil, err
+		}
+		defer b.Close()
+		return b.Avatar(), nil
+	}
 	if info.Format == "ovpk" || strings.HasSuffix(strings.ToLower(info.Path), ".ovpk") {
 		vb, err := OpenVoicebank(info.Path)
 		if err != nil {
